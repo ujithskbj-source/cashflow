@@ -68,7 +68,26 @@ nav.side .l2{display:none}
 .bdg.w{background:var(--warn);color:light-dark(#fff,#1a1200)}
 .navfoot{margin-top:auto;padding:12px;font-size:13px;color:var(--mut)}
 
-main{padding:22px clamp(16px,2.6vw,32px) 64px;max-width:1280px;width:100%;container-type:inline-size}
+main{padding:22px clamp(16px,2.6vw,36px) 64px;max-width:1760px;width:100%;container-type:inline-size}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.cfctl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin-bottom:16px}
+.cfctl label{width:190px}
+.cft{font-size:14px;border-collapse:separate;border-spacing:0}
+.cft th,.cft td{padding:8px 10px}
+.cft th{white-space:normal;vertical-align:bottom;line-height:1.25}
+@container (max-width:1240px){.cft{font-size:13px}.cft th,.cft td{padding:7px 6px}.cft th.pc,.cft td.pc{min-width:8.5em}}
+.cft .grp th{text-align:center;font-size:13px;color:var(--ink);border-bottom:1px solid var(--line);padding:6px 10px}
+.cft .grp .ga{background:var(--zone)}.cft .grp .gf{background:var(--zone2)}
+.cft .sep{border-left:2px solid var(--line)}
+.cft .pc{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;min-width:10em}
+.cft td.pc b{display:block;font-weight:600;white-space:nowrap}.cft td.pc small{display:block;color:var(--mut);font-size:13px}
+.cft td.past{text-align:center;color:var(--mut);font-size:13px;vertical-align:middle}
+.cft tr.hl td{background:var(--zone2)}
+.cft tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .conn{padding:10px max(16px,2.5vw);background:var(--warnBg);color:var(--warn);font-weight:600;font-size:15px}
 .view[hidden]{display:none}
 .panel{background:var(--zone);padding:clamp(16px,2.2vw,24px);margin-top:18px;border-radius:12px}
@@ -406,12 +425,12 @@ dialog footer .sp{flex:1}
     <div><h1>Cash flow report</h1><p>Actual money received and paid, plus the forecast and projected bank balance from today.</p></div>
     <div class="acts"><button class="btn" type="button" data-export="cf">Export as CSV</button></div>
   </div>
-  <div class="head" style="justify-content:flex-start">
-    <div class="fchips" id="cfSeg" role="group" aria-label="Period" style="grid-auto-columns:minmax(96px,auto);margin:0"><button type="button" class="chipb" data-p="day"><b>Daily</b></button><button type="button" class="chipb" data-p="week"><b>Weekly</b></button><button type="button" class="chipb" data-p="month"><b>Monthly</b></button></div>
+  <div class="cfctl">
+    <div class="seg" id="cfSeg" role="group" aria-label="Period"><button type="button" data-p="day">Daily</button><button type="button" data-p="week">Weekly</button><button type="button" data-p="month">Monthly</button></div>
     <label for="cfFrom">From<input id="cfFrom" type="date"></label>
     <label for="cfN">Show<select id="cfN"></select></label>
   </div>
-  <div class="scroll"><table id="cfTable" class="num"></table></div>
+  <div class="scroll"><table id="cfTable" class="cft"></table></div>
   <p class="note">Actual = what you recorded as received and paid, by date. Forecast = amounts still outstanding, by expected date, from today onwards.</p>
 </section>
 
@@ -696,10 +715,11 @@ function cfPeriods() {
   const P = U.cfP, from = isDate(U.cfFrom) ? U.cfFrom : defFrom(P), n = num(U.cfN) || DEFN[P], out = [];
   for (let i = 0; i < n; i++) {
     let s, e, lab;
-    if (P === 'day') { s = e = addD(from, i); lab = fdw(s); }
-    else if (P === 'week') { s = addD(mon(from), 7 * i); e = addD(s, 6); lab = fds(s) + ' – ' + fd(e) + ' (wk ' + isoWk(s) + ')'; }
-    else { s = addM(from.slice(0, 8) + '01', i); e = addD(addM(s, 1), -1); lab = pd(s).toLocaleDateString('en-GB', {month: 'short', year: 'numeric'}); }
-    out.push({s, e, lab});
+    let l1, l2;
+    if (P === 'day') { s = e = addD(from, i); lab = fdw(s); l1 = fd(s, {weekday: 'short', day: '2-digit', month: 'short'}); l2 = s.slice(0, 4); }
+    else if (P === 'week') { s = addD(mon(from), 7 * i); e = addD(s, 6); lab = fds(s) + ' – ' + fd(e) + ' (wk ' + isoWk(s) + ')'; l1 = fds(s) + ' – ' + fds(e); l2 = e.slice(0, 4) + ' · week ' + isoWk(s); }
+    else { s = addM(from.slice(0, 8) + '01', i); e = addD(addM(s, 1), -1); lab = pd(s).toLocaleDateString('en-GB', {month: 'short', year: 'numeric'}); l1 = pd(s).toLocaleDateString('en-GB', {month: 'long'}); l2 = s.slice(0, 4); }
+    out.push({s, e, lab, l1, l2});
   }
   return out;
 }
@@ -720,9 +740,11 @@ function rCF() {
   if ([...sel.options].map(o => o.value).join() !== want) sel.innerHTML = NOPT[U.cfP].map(n => `<option value="${n}">${n} ${U.cfP === 'day' ? 'days' : U.cfP === 'week' ? 'weeks' : 'months'}</option>`).join('');
   sel.value = String(num(U.cfN) || DEFN[U.cfP]);
   const R = cfRows(), T = k => sum(R, r => r[k] || 0);
-  byId('cfTable').innerHTML = `<thead><tr><th>${U.cfP === 'day' ? 'Day' : U.cfP === 'week' ? 'Week' : 'Month'}</th><th class="r">Sales billed</th><th class="r">Received</th><th class="r">Bills received</th><th class="r">Paid</th><th class="r">Net actual</th><th class="r">Expected in</th><th class="r">Expected supplier payments</th><th class="r">STL and loans</th><th class="r">Net expected</th><th class="r">Projected balance</th></tr></thead><tbody>` +
-    R.map(r => `<tr class="${r.now ? 'hl' : ''}"><td>${esc(r.lab)}</td><td class="r">${dash(r.arB)}</td><td class="r">${dash(r.arR)}</td><td class="r">${dash(r.apB)}</td><td class="r">${dash(r.apP)}</td><td class="r">${dash(r.net)}</td>${r.fut ? `<td class="r">${dash(r.ei)}</td><td class="r">${dash(r.eo)}</td><td class="r">${dash(r.ed)}</td><td class="r">${dash(r.en)}</td><td class="r b ${r.bal < 0 ? 'bad' : ''}">${money(r.bal)}</td>` : '<td></td><td></td><td></td><td></td><td></td>'}</tr>`).join('') +
-    `<tr class="b"><td>Total</td><td class="r">${dash(T('arB'))}</td><td class="r">${dash(T('arR'))}</td><td class="r">${dash(T('apB'))}</td><td class="r">${dash(T('apP'))}</td><td class="r">${dash(T('net'))}</td><td class="r">${dash(T('ei'))}</td><td class="r">${dash(T('eo'))}</td><td class="r">${dash(T('ed'))}</td><td class="r">${dash(T('en'))}</td><td></td></tr></tbody>`;
+  const word = U.cfP === 'day' ? 'day' : U.cfP === 'week' ? 'week' : 'month';
+  byId('cfTable').innerHTML = `<thead><tr class="grp"><th rowspan="2" class="pc">${word[0].toUpperCase() + word.slice(1)}</th><th colspan="5" class="ga">Actual: what was recorded</th><th colspan="5" class="gf sep">Forecast: from today</th></tr>
+    <tr><th class="r">Sales billed</th><th class="r">Received</th><th class="r">Bills received</th><th class="r">Paid</th><th class="r">Net</th><th class="r sep">Money in</th><th class="r">Supplier payments</th><th class="r">STL and loans</th><th class="r">Net</th><th class="r">Projected balance</th></tr></thead><tbody>` +
+    R.map(r => `<tr class="${r.now ? 'hl' : ''}"><td class="pc"><b>${esc(r.l1)}</b><small>${esc(r.l2)}${r.now ? ' · now' : ''}</small></td><td class="r">${dash(r.arB)}</td><td class="r">${dash(r.arR)}</td><td class="r">${dash(r.apB)}</td><td class="r">${dash(r.apP)}</td><td class="r">${dash(r.net)}</td>${r.fut ? `<td class="r sep">${dash(r.ei)}</td><td class="r">${dash(r.eo)}</td><td class="r">${dash(r.ed)}</td><td class="r">${dash(r.en)}</td><td class="r b ${r.bal < 0 ? 'bad' : ''}">${money(r.bal)}</td>` : `<td colspan="5" class="past sep">Past ${word}</td>`}</tr>`).join('') +
+    `<tr class="tot"><td class="pc">Total</td><td class="r">${dash(T('arB'))}</td><td class="r">${dash(T('arR'))}</td><td class="r">${dash(T('apB'))}</td><td class="r">${dash(T('apP'))}</td><td class="r">${dash(T('net'))}</td><td class="r sep">${dash(T('ei'))}</td><td class="r">${dash(T('eo'))}</td><td class="r">${dash(T('ed'))}</td><td class="r">${dash(T('en'))}</td><td></td></tr></tbody>`;
 }
 function rLists() {
   const fill = (id, L) => { byId(id).innerHTML = [...new Set(L.map(x => x.party).filter(Boolean))].sort().map(p => `<option value="${esc(p)}"></option>`).join(''); };
