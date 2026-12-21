@@ -23,6 +23,12 @@ The cash flow management system for Cyrox Natural Extract (Pvt) Ltd. It tracks m
 - The security rules enforce all of this on Google's side, not only in the app: a view-only user can't change a record even with technical tricks.
 - Their sign-in also opens Cashbook, but they only ever see their own (empty) Cashbook, never yours.
 
+## Bank balances and money received: each amount counted once
+The bank balance is always the figure you saw at the bank. Marking an invoice received does **not** add to it unless you choose that, so the same money is never added twice to **Money in hand**. While money is already in the bank balance but its invoice is still open, the forecast would count it twice, so the app helps you close that gap:
+- **Updating a balance:** if an account went up (or down), the form lists the open invoices (or bills), with matching amounts first. Tick the ones the money was for. They are marked received (or paid) as already in this balance.
+- **Dashboard:** if a balance went up and no invoice is marked for it, **Needs attention** shows it. **Which invoice?** marks the invoice, and **Not an invoice** is for anything else, such as an STL drawdown.
+- **Money received / Payment made:** choose the account, then either **already in this balance** (you entered the balance after the money came in) or **Add it to the balance** (it came in after your last balance check). If you later remove that receipt from the invoice, the balance is changed back, unless the balance has been updated since.
+
 ## Your data
 - Every change is saved in your cloud account straight away (Google Firebase, project **cashbook-79cae**, the one Cashbook uses). Sign in on any day, on any device, and your records are there. The left menu shows **Saved in the cloud**.
 - Offline, you keep working: changes stay on the device and upload when the connection is back.

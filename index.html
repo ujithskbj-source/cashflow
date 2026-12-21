@@ -276,6 +276,26 @@ dialog footer .sp{flex:1}
 .qa:hover{border-color:var(--brand)}
 .pick{list-style:none;margin:12px 0 0;padding:0;max-height:52dvh;overflow:auto}
 .pick li{border-bottom:1px solid var(--line)}
+.rads{display:grid;gap:8px;margin-top:10px}
+.rad{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-weight:400;font-size:15px}
+.rad input,.mvi input{width:20px;height:20px;min-height:0;margin:2px 0 0;padding:0;flex:none;accent-color:var(--brand)}
+.rad b{display:block;font-weight:600}
+.rad:has(input:checked){border-color:var(--brand);background:var(--zone)}
+.rad.off{opacity:.6;cursor:default}
+.bkn{margin:10px 0 0;font-size:14px}
+.bkn.warnT,.bkn.okT{font-weight:600}
+.mv{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
+.mv h3{font-size:16px;margin:0 0 4px}
+.mvl{list-style:none;margin:8px 0 0;padding:0}
+.mvl li{border-top:1px solid var(--line);padding:6px 0}
+.mvi{display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;min-height:44px}
+.mvi .w{flex:1;min-width:0}.mvi small{display:block;color:var(--mut);font-size:13px}
+.mvi .r{text-align:right;font-variant-numeric:tabular-nums}
+.mvi .r small.okT{color:var(--in);font-weight:600}
+.mva{margin:2px 0 4px 30px;max-width:240px}
+.mvsum{margin:8px 0 0;font-weight:600;font-size:14px}
+.mvh{background:var(--zone);padding:10px 12px;border-radius:8px;margin:0 0 4px}
+.alb{display:flex;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:50;max-width:calc(100vw - 24px)}
 #toast[hidden]{display:none}
 #toast button{background:none;border:1px solid currentColor;color:inherit;font:600 14px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:6px;cursor:pointer}
@@ -642,6 +662,8 @@ function alerts() {
   if (BK.off) A.push(['warn', 'Automatic Google Drive backup is not set up on this computer', 'Set it up', 'act', 'bk:choose']);
   if (BK.paused) A.push(['warn', 'Google Drive backup is paused', 'Resume', 'act', 'bk:resume']);
   if (M.stale) A.push(['warn', `${plural(M.stale, 'bank account')} not checked today`, 'Update balances', 'open', 'bank:all']);
+  if (can('rec')) openRises().forEach(m => A.push(['warn', `LKR ${money(m.left)} came into ${m.name} (balance checked ${stampTxt(m.stamp)}) but no invoice is marked received for it, so the forecast counts it twice`,
+    'Which invoice?', 'act', `mv:pick:${m.acct}:${m.stamp.replace(':', '.')}`, ...(can('bank') ? ['Not an invoice', 'act', `mv:ok:${m.acct}:${m.stamp.replace(':', '.')}`] : [])]));
   if (oR.length) A.push(['bad', `${plural(oR.length, 'customer invoice')} overdue: LKR ${money(sum(oR, x => x.bal))}`, 'See them', 'act', 'go:receivables:Overdue']);
   if (oP.length) A.push(['bad', `${plural(oP.length, 'supplier bill')} overdue: LKR ${money(sum(oP, x => x.bal))}`, 'See them', 'act', 'go:payables:Overdue']);
   M.stl.filter(s => s.os > 0 && s.toGo !== null && s.toGo < 0).forEach(s => A.push(['bad', `STL ${s.ref || ''} from ${s.bank || 'bank'} matured ${plural(-s.toGo, 'day')} ago: LKR ${money(s.os)}`, 'Record repayment', 'open', 'stl:repay:' + s.id]));
@@ -659,7 +681,7 @@ function rDash() {
   const t = M.t, t29 = M.t29, co = !!S.set.countOverdue;
   byId('today').textContent = fd(t, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
   const A = S.got.size >= 6 ? alerts() : [];
-  byId('alerts').innerHTML = A.length ? `<h2>Needs attention</h2><ul>${A.map(a => `<li class="al ${a[0]}"><span>${esc(a[1])}</span><button type="button" class="btn sm" data-${a[3]}="${esc(a[4])}">${esc(a[2])}</button></li>`).join('')}</ul>` : M.nAcc ? '<p class="allok">Nothing needs attention today.</p>' : '';
+  byId('alerts').innerHTML = A.length ? `<h2>Needs attention</h2><ul>${A.map(a => `<li class="al ${a[0]}"><span>${esc(a[1])}</span><span class="alb"><button type="button" class="btn sm" data-${a[3]}="${esc(a[4])}">${esc(a[2])}</button>${a[5] ? `<button type="button" class="btn sm" data-${a[6]}="${esc(a[7])}">${esc(a[5])}</button>` : ''}</span></li>`).join('')}</ul>` : M.nAcc ? '<p class="allok">Nothing needs attention today.</p>' : '';
   byId('hand').innerHTML = `<h2>Money in hand now</h2>
     <p class="big"><span>LKR</span>${money(M.cash)}</p>
     <div class="pair"><div><span>Approved overdraft limits</span><b>${money(M.od)}</b></div><div><span>Available incl. overdraft</span><b>${money(M.cash + M.od)}</b></div></div>
@@ -935,14 +957,16 @@ function openMenu() {
 }
 function openPick(k) {
   if (!M) return;
-  const R = k === 'rec', L = (R ? M.rec : M.pay).filter(x => x.bal > 0).sort((a, b) => a.cash.localeCompare(b.cash));
+  const R = k === 'rec', H = U.recvHint && U.recvHint.k === k ? U.recvHint : null, by = (a, b) => a.cash.localeCompare(b.cash), same = x => !!H && near(x.bal, H.amount);
+  const L = (R ? M.rec : M.pay).filter(x => x.bal > 0 && (!H || !isDate(H.d) || x.date <= H.d)).sort(H ? (a, b) => (same(b) - same(a)) || by(a, b) : by);
   U.dlg = {key: 'pick:' + k};
   dlg.innerHTML = `<div class="dw">${dhead(R ? 'Which invoice was paid?' : 'Which bill did you pay?')}<div class="fbody">
+    ${H ? `<p class="mvh">LKR ${money(H.amount)} came into <b>${esc(H.name)}</b> by the balance check on ${esc(stampTxt(H.chk))}. Which invoice did it pay? The receipt is saved as already in that balance, so the money is counted once.</p>` : ''}
     <label for="f-pq">Search<input id="f-pq" type="search" placeholder="${R ? 'Customer or invoice no.' : 'Supplier or bill no.'}" autocomplete="off"></label>
     <ul class="pick" id="pickList"></ul>
     <p class="note">Not on the list? <button type="button" class="lnk" data-open="${k}:new">Add a new ${R ? 'invoice' : 'bill'}</button></p></div></div>`;
   const draw = () => { const q = byId('f-pq').value.trim().toLowerCase(), a = L.filter(x => !q || (x.party + ' ' + x.no).toLowerCase().includes(q));
-    byId('pickList').innerHTML = a.length ? a.map(x => `<li><button type="button" class="it" data-open="${k}:recv:${esc(x.id)}"><span class="w"><b>${esc(x.party)}</b><small>${esc([x.no, STATUS[x.status]].filter(Boolean).join(' · '))}</small></span><span class="r"><b>${money(x.bal)}</b><small class="${x.status === 'Overdue' ? 'bad' : ''}">${esc(fds(x.cash))} · ${daysTxt(dd(x.cash, M.t))}</small></span></button></li>`).join('') : `<li class="empty">${L.length ? 'Nothing matches.' : R ? 'No invoices waiting for payment.' : 'No bills waiting for payment.'}</li>`; };
+    byId('pickList').innerHTML = a.length ? a.map(x => `<li><button type="button" class="it" data-open="${k}:recv:${esc(x.id)}"><span class="w"><b>${esc(x.party)}</b><small>${esc([x.no, STATUS[x.status]].filter(Boolean).join(' · '))}</small></span><span class="r"><b>${money(x.bal)}</b><small class="${same(x) ? 'okT' : x.status === 'Overdue' ? 'bad' : ''}">${same(x) ? 'Same amount' : esc(fds(x.cash)) + ' · ' + daysTxt(dd(x.cash, M.t))}</small></span></button></li>`).join('') : `<li class="empty">${L.length ? 'Nothing matches.' : R ? 'No invoices waiting for payment.' : 'No bills waiting for payment.'}</li>`; };
   byId('f-pq').addEventListener('input', draw); draw();
   showDlg(); byId('f-pq').focus();
 }
@@ -961,38 +985,174 @@ function fBank(id, key) {
     done: a ? 'Account saved.' : 'Account added.',
     onDelete: a ? () => del('bank', a, 'Account') : null});
 }
+/* ---------- bank balances, receipts and payments: count each amount once ----------
+   A bank balance is what was seen at the bank, so recording a receipt never changes it unless the user asks.
+   Each balance check is compared with the balance just before it; a rise that no receipt explains is shown
+   on the dashboard until an invoice is marked against it, because until then the forecast counts it twice. */
+const accName = a => (a.bank || 'Account') + (a.account ? ' · ' + a.account : '');
+const stampOf = (d, t) => isDate(d) ? d + 'T' + (t || '00:00') : '';
+const lkrOf = (a, v) => a.cur === 'LKR' ? v : a.rate ? v * a.rate : 0;
+const near = (bal, amt) => Math.abs(bal - amt) <= Math.max(1, bal * 0.02);
+const MOVE_DAYS = 14;
+function checksOf(raw) {
+  const a = bankInfo(raw), h = Array.isArray(raw.history) ? raw.history : [], out = [];
+  for (let i = 0; i < h.length - 1; i++) {
+    const e = h[i], p = h[i + 1];
+    if (e.pid || e.bal === '' || e.bal == null || p.bal === '' || p.bal == null || !a.has) continue;
+    out.push({d: e.d, t: e.t, stamp: stampOf(e.d, e.t), ok: !!e.ok, move: r2(lkrOf(a, num(e.bal) - num(p.bal)))});
+  }
+  return out;
+}
+/* receipts (rec) or payments (pay) already marked as part of one balance check of one account */
+const taggedTo = (k, acct, stamp) => sum(S[k], x => sum(Array.isArray(x.payments) ? x.payments : [], p => p.acct === acct && p.chk === stamp ? num(p.amount) : 0));
+function openRises() {
+  if (!M) return [];
+  const open = M.rec.filter(x => x.bal > 0); if (!open.length) return [];
+  const from = addD(M.t, -MOVE_DAYS), minBal = Math.min(...open.map(x => x.bal)), out = [];
+  for (const raw of S.bank) for (const c of checksOf(raw)) {
+    if (c.ok || !isDate(c.d) || c.d < from || c.move <= 0) continue;
+    const left = r2(c.move - taggedTo('rec', raw.id, c.stamp));
+    if (left >= minBal * 0.98 && open.some(x => x.date <= c.d)) out.push({...c, acct: raw.id, name: accName(raw), left});
+  }
+  return out.sort((a, b) => b.stamp.localeCompare(a.stamp));
+}
+/* which balance check a receipt marked "already in the balance" belongs to: the latest recent check whose
+   unexplained rise (or fall, for a payment) covers it, otherwise the latest check */
+function pickCheck(k, raw, amt) {
+  const sg = k === 'rec' ? 1 : -1, from = addD(today(), -MOVE_DAYS);
+  const c = checksOf(raw).find(c => !c.ok && c.d >= from && sg * c.move - taggedTo(k, raw.id, c.stamp) >= amt * 0.98);
+  return c ? c.stamp : stampOf(raw.checkedDate, raw.checkedTime);
+}
+function moveAct(what, acct, stamp) {
+  const raw = find('bank', acct); if (!raw) return toast('That account no longer exists.', true);
+  if (what === 'pick') {
+    const m = openRises().find(x => x.acct === acct && x.stamp === stamp); if (!m) return;
+    U.recvHint = {k: 'rec', acct, chk: stamp, d: m.d, amount: m.left, name: m.name};
+    return openKey('pick:rec');
+  }
+  if (what === 'ok') {
+    if (!can('bank')) return toast('Only a user who can edit Bank and cash can do that.', true);
+    const h = (Array.isArray(raw.history) ? raw.history : []).map(e => ({...e})), e = h.find(e => !e.pid && stampOf(e.d, e.t) === stamp); if (!e) return;
+    e.ok = 1; const b = strip(raw); b.history = h;
+    put('bank', acct, b).then(() => toast('Noted: that money was not an invoice payment.', false, () => { e.ok = 0; delete e.ok; put('bank', acct, b).catch(er => toast(errMsg(er), true)); }), er => toast(errMsg(er), true));
+  }
+}
+/* The box under a balance being typed: how much it moved since the last entry, and the open invoices (money in)
+   or bills (money out) to tick so each amount is recorded once */
+function moveBox(spec) {
+  const ticks = new Map(), exp = new Set();
+  const parts = () => !M ? [] : spec.pairs().map(({raw, v}) => {
+    const a = bankInfo(raw); if (!a.has || v === '' || !Number.isFinite(Number(v)) || (a.cur !== 'LKR' && !a.rate)) return null;
+    const move = r2(lkrOf(a, Number(v) - a.bal)); if (Math.abs(move) < 0.5) return null;
+    const k = move > 0 ? 'rec' : 'pay', amt = Math.abs(move), d = spec.date();
+    const L = M[k].filter(x => x.bal > 0 && (!isDate(d) || x.date <= d))
+      .sort((x, y) => (near(y.bal, amt) - near(x.bal, amt)) || x.cash.localeCompare(y.cash));
+    return {raw, a, move, k, amt, L, can: can(k)};
+  }).filter(Boolean);
+  const tkey = (acct, k, id) => acct + '|' + k + '|' + id;
+  const live = () => { const P = parts(), ok = new Set(); P.forEach(p => p.can && p.L.forEach(x => ok.add(tkey(p.raw.id, p.k, x.id)))); return [...ticks].filter(([key]) => ok.has(key)); };
+  const sumLine = p => { const s = sum([...ticks].filter(([key]) => key.startsWith(p.raw.id + '|' + p.k + '|')), ([, v]) => num(v));
+    return `Ticked: LKR ${money(s)} of the ${money(p.amt)} ${p.move > 0 ? 'that came in' : 'that went out'}`; };
+  const draw = () => {
+    const el = byId('fmoves'); if (!el || !M) return;
+    el.innerHTML = parts().map(p => {
+      const R = p.k === 'rec', all = exp.has(p.raw.id), show = all ? p.L : p.L.slice(0, 5);
+      const head = `<h3>${esc(accName(p.raw))} ${R ? 'went up' : 'went down'} by LKR ${money(p.amt)}</h3>`;
+      if (!p.can) return `<div class="mv">${head}<p class="note">${R ? 'If a customer paid, someone who can edit To receive should mark the invoice received.' : 'If you paid a supplier, someone who can edit To pay should mark the bill paid.'}</p></div>`;
+      if (!p.L.length) return `<div class="mv">${head}<p class="note">No open ${R ? 'invoices' : 'bills'} to match.</p></div>`;
+      return `<div class="mv" data-mvacct="${esc(p.raw.id)}">${head}<p class="note">${R ? 'Did a customer pay? Tick the invoices this money is for. They are marked received as already in this balance, so the money is not counted twice.' : 'Did you pay a supplier? Tick the bills this money paid. They are marked paid as already taken out of this balance.'}</p>
+        <ul class="mvl">${show.map(x => { const key = tkey(p.raw.id, p.k, x.id), on = ticks.has(key);
+          return `<li><label class="mvi"><input type="checkbox" data-mv="${esc(key)}"${on ? ' checked' : ''}><span class="w"><b>${esc(x.party)}</b><small>${esc([x.no, 'due ' + fds(x.cash)].filter(Boolean).join(' · '))}</small></span><span class="r"><b>${money(x.bal)}</b>${near(x.bal, p.amt) ? '<small class="okT">Same amount</small>' : ''}</span></label>${on ? `<input class="mva" type="number" inputmode="decimal" step="any" min="0" data-mva="${esc(key)}" value="${esc(ticks.get(key))}" aria-label="Amount ${R ? 'received from' : 'paid to'} ${esc(x.party)}">` : ''}</li>`; }).join('')}</ul>
+        ${p.L.length > 5 && !all ? `<button type="button" class="lnk" data-mvall="${esc(p.raw.id)}">Show all ${p.L.length} ${R ? 'open invoices' : 'open bills'}</button>` : ''}
+        <p class="mvsum" data-mvsum="${esc(p.raw.id + '|' + p.k)}">${sumLine(p)}</p></div>`; }).join('');
+  };
+  const frm = byId('frm');
+  frm.addEventListener('input', e => {
+    const t = e.target;
+    if (t.matches('[data-mva]')) { ticks.set(t.dataset.mva, t.value); const [acct, k] = t.dataset.mva.split('|'), p = parts().find(p => p.raw.id === acct && p.k === k), s = $(`[data-mvsum="${acct}|${k}"]`); if (p && s) s.textContent = sumLine(p); return; }
+    if (spec.watch(t)) draw();
+  });
+  frm.addEventListener('change', e => {
+    const t = e.target; if (!t.matches('[data-mv]')) return;
+    const key = t.dataset.mv, [acct, k, id] = key.split('|');
+    if (t.checked) { const p = parts().find(p => p.raw.id === acct && p.k === k), x = p?.L.find(x => x.id === id); if (!x) return;
+      const used = sum([...ticks].filter(([q]) => q.startsWith(acct + '|' + k + '|')), ([, v]) => num(v)), left = r2(p.amt - used);
+      ticks.set(key, String(r2(left > 0 ? Math.min(x.bal, left) : x.bal))); }
+    else ticks.delete(key);
+    draw(); $(`[data-mva="${key}"]`)?.focus();
+  });
+  frm.addEventListener('click', e => { const b = e.target.closest('[data-mvall]'); if (b) { exp.add(b.dataset.mvall); draw(); } });
+  draw();
+  return {
+    check: () => { const L = live(), seen = new Set();
+      for (const [key, v] of L) { const [, k, id] = key.split('|'), x = M[k].find(x => x.id === id); if (!x) continue;
+        if (seen.has(k + id)) return `${x.no || x.party} is ticked under two accounts.`; seen.add(k + id);
+        if (!(num(v) > 0)) return `Enter the amount for ${x.no || x.party}, or untick it.`;
+        if (num(v) > x.bal + 0.005) return `The amount for ${x.no || x.party} is more than its balance of LKR ${money(x.bal)}.`; }
+      return ''; },
+    take: live,
+    save: async (T, d, t) => { const n = {rec: 0, pay: 0};
+      for (const [key, v] of T) { const [acct, k, id] = key.split('|'), raw = find(k, id); if (!raw) continue;
+        const r = strip(raw); r.payments = [...(Array.isArray(raw.payments) ? raw.payments : []), {date: d, amount: r2(num(v)), method: '', note: 'Seen in the bank balance', acct, chk: stampOf(d, t)}];
+        await put(k, id, r); n[k]++; }
+      return [n.rec ? plural(n.rec, 'invoice') + ' marked received' : '', n.pay ? plural(n.pay, 'bill') + ' marked paid' : ''].filter(Boolean).join(', '); }
+  };
+}
+const bankHist = h => h.length ? `<div class="sub"><h3>Earlier balances</h3><table><tbody>${h.map(x => `<tr><td>${esc(fdw(x.d))}${x.t ? ', ' + esc(t12(x.t)) : ''}${x.pid ? `<small>${esc(x.note || 'Changed by a receipt or payment')}</small>` : x.ok ? '<small>Marked: the change was not an invoice payment</small>' : ''}</td><td class="r">${money(num(x.bal))}</td></tr>`).join('')}</tbody></table></div>` : '';
 const withHistory = (raw, bal, d, t) => ({...strip(raw), balance: bal, checkedDate: d, checkedTime: t, history: [{d, t, bal}, ...(Array.isArray(raw.history) ? raw.history : [])].slice(0, 30)});
 function fBankUpd(id, key) {
   const a = find('bank', id); if (!a) return toast('That account no longer exists.', true);
   const h = Array.isArray(a.history) ? a.history.slice(0, 8) : [];
+  let mb = null, msg = '';
   openForm({key, title: 'Update balance', saveLabel: 'Save balance', focus: 'balance',
     top: `<p><b>${esc(a.bank)}</b>${a.account ? ' · ' + esc(a.account) : ''}${a.accNo ? ' · ' + esc(a.accNo) : ''} · ${esc(a.currency || 'LKR')}</p>`,
     values: {balance: '', checkedDate: today(), checkedTime: nowHM()},
     fields: [{id: 'balance', label: 'Balance now (' + (a.currency || 'LKR') + ')', type: 'number', req: 1, neg: 1, wide: 1, ph: a.balance !== '' && a.balance != null ? 'Last: ' + money(num(a.balance)) : ''},
       {id: 'checkedDate', label: 'Checked on', type: 'date', req: 1}, {id: 'checkedTime', label: 'Checked at', type: 'time', req: 1}],
-    extra: h.length ? `<div class="sub"><h3>Earlier checks</h3><table><tbody>${h.map(x => `<tr><td>${esc(fdw(x.d))}${x.t ? ', ' + esc(t12(x.t)) : ''}</td><td class="r">${money(num(x.bal))}</td></tr>`).join('')}</tbody></table></div>` : '',
-    onSave: async () => { await put('bank', id, withHistory(a, nv('balance'), val('checkedDate'), val('checkedTime'))); },
-    done: 'Balance updated.'});
+    extra: '<div id="fmoves"></div>' + bankHist(h),
+    onExtra: () => { mb = moveBox({pairs: () => [{raw: find('bank', id) || a, v: val('balance')}], date: () => val('checkedDate'), watch: t => t.id === 'f-balance' || t.id === 'f-checkedDate'}); },
+    check: () => mb?.check() || '',
+    onSave: async () => { const d = val('checkedDate'), t = val('checkedTime'), T = mb.take();
+      await put('bank', id, withHistory(find('bank', id) || a, nv('balance'), d, t)); msg = await mb.save(T, d, t); },
+    get done() { return 'Balance updated.' + (msg ? ' ' + msg + '.' : ''); }});
 }
 function fBankAll(key) {
   if (!M) return;
   const accs = M.bank; if (!accs.length) return fBank(null, 'bank:new');
+  let mb = null, msg = '';
   openForm({key, title: 'Update bank balances', saveLabel: 'Save balances', focus: 'bal-' + accs[0].id,
     top: '<p class="mut">Type the balance of each account you checked. Leave the others empty.</p>',
     values: {checkedDate: today(), checkedTime: nowHM()},
     fields: [...accs.map(a => ({id: 'bal-' + a.id, label: `${a.bank}${a.account ? ' · ' + a.account : ''} (${a.cur})`, type: 'number', neg: 1, wide: 1, ph: a.has ? `Last: ${money(a.bal)}${isDate(a.checkedDate) ? ' on ' + fds(a.checkedDate) : ''}` : 'No balance yet'})),
       {id: 'checkedDate', label: 'Checked on', type: 'date', req: 1}, {id: 'checkedTime', label: 'Checked at', type: 'time', req: 1}],
-    check: () => accs.some(a => val('bal-' + a.id) !== '') ? '' : 'Type at least one balance.',
-    onSave: async () => { const d = val('checkedDate'), tm = val('checkedTime');
-      for (const a of accs) { const v = val('bal-' + a.id), raw = find('bank', a.id); if (v === '' || !raw) continue; await put('bank', a.id, withHistory(raw, Number(v), d, tm)); } },
-    done: 'Balances updated.'});
+    extra: '<div id="fmoves"></div>',
+    onExtra: () => { mb = moveBox({pairs: () => accs.map(a => ({raw: find('bank', a.id), v: val('bal-' + a.id)})).filter(p => p.raw), date: () => val('checkedDate'), watch: t => t.id === 'f-checkedDate' || t.id.startsWith('f-bal-')}); },
+    check: () => accs.some(a => val('bal-' + a.id) !== '') ? mb?.check() || '' : 'Type at least one balance.',
+    onSave: async () => { const d = val('checkedDate'), tm = val('checkedTime'), T = mb.take();
+      for (const a of accs) { const v = val('bal-' + a.id), raw = find('bank', a.id); if (v === '' || !raw) continue; await put('bank', a.id, withHistory(raw, Number(v), d, tm)); }
+      msg = await mb.save(T, d, tm); },
+    get done() { return 'Balances updated.' + (msg ? ' ' + msg + '.' : ''); }});
+}
+/* a receipt or payment that changed a bank balance was removed: change the balance back, if nothing was entered on that account since */
+async function undoAdds(gone) {
+  const missed = [];
+  for (const acct of new Set(gone.map(p => p.acct))) {
+    const raw = find('bank', acct); if (!raw) continue;
+    const mine = gone.filter(p => p.acct === acct), h = Array.isArray(raw.history) ? raw.history.slice() : [];
+    let bal = num(raw.balance), n = 0;
+    if (can('bank')) while (h.length && h[0].pid && mine.some(p => p.pid === h[0].pid)) { const p = mine.find(q => q.pid === h[0].pid); bal = r2(bal - num(p.added)); h.shift(); n++; }
+    if (n) { const b = strip(raw); b.balance = bal; b.history = h; await put('bank', acct, b); }
+    if (n < mine.length) missed.push(accName(raw));
+  }
+  return missed.length ? `Check the balance of ${missed.join(' and ')}: it was not changed back, because ${can('bank') ? 'it has been updated since' : 'you cannot edit bank balances'}.` : 'The bank balance was changed back.';
 }
 function fInv(k, id, key) {
   const R = k === 'rec', x = id ? find(k, id) : null; if (id && !x) return toast('That record no longer exists.', true);
-  let pays = x && Array.isArray(x.payments) ? x.payments.map(p => ({...p})) : [];
+  let pays = x && Array.isArray(x.payments) ? x.payments.map(p => ({...p})) : [], msg = '';
   if (pendingDlg?.pays && pendingDlg.key === key) pays = pendingDlg.pays;
+  const acctTxt = p => { if (!p.acct) return ''; const b = find('bank', p.acct); return (R ? 'into ' : 'from ') + (b ? accName(b) : 'a deleted account') + (p.pid ? (R ? ', added to its balance' : ', taken off its balance') : ''); };
   const drawPays = () => { const el = byId('fextra'); if (!el) return;
-    el.innerHTML = pays.length ? `<div class="sub"><h3>${R ? 'Money received' : 'Payments made'}</h3><table><tbody>${pays.map((p, i) => `<tr><td>${esc(fd(p.date))}<small>${esc([p.method, p.note].filter(Boolean).join(' · '))}</small></td><td class="r">${money(num(p.amount))}</td><td class="r"><button type="button" class="btn danger sm" data-rmpay="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>` : '';
+    el.innerHTML = pays.length ? `<div class="sub"><h3>${R ? 'Money received' : 'Payments made'}</h3><table><tbody>${pays.map((p, i) => `<tr><td>${esc(fd(p.date))}<small>${esc([p.method, p.note, acctTxt(p)].filter(Boolean).join(' · '))}</small></td><td class="r">${money(num(p.amount))}</td><td class="r"><button type="button" class="btn danger sm" data-rmpay="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>` : '';
     $$('[data-rmpay]').forEach(b => b.onclick = () => { pays.splice(Number(b.dataset.rmpay), 1); drawPays(); }); };
   openForm({key, title: x ? (R ? 'Edit invoice' : 'Edit bill') : (R ? 'New sales invoice' : 'New supplier bill'), values: x || {date: today()},
     fields: [{id: 'date', label: R ? 'Invoice date' : 'Bill date', type: 'date', req: 1}, {id: 'party', label: R ? 'Customer' : 'Supplier', req: 1, list: R ? 'dl-rec' : 'dl-pay'},
@@ -1000,22 +1160,75 @@ function fInv(k, id, key) {
       {id: 'due', label: 'Due date', type: 'date', req: 1}, {id: 'expected', label: R ? 'Expected payment date' : 'Planned payment date', type: 'date', hint: R ? 'Optional: cheque date or the date promised' : 'Optional: the date you plan to pay'},
       {id: 'notes', label: 'Notes', type: 'textarea', wide: 1}],
     onExtra: drawPays,
-    onSave: async () => { await put(k, id, {date: val('date'), party: val('party'), no: val('no'), amount: nv('amount'), due: val('due'), expected: val('expected'), notes: val('notes'), payments: pays}); },
-    done: x ? 'Saved.' : (R ? 'Invoice added.' : 'Bill added.'),
+    onSave: async () => { await put(k, id, {date: val('date'), party: val('party'), no: val('no'), amount: nv('amount'), due: val('due'), expected: val('expected'), notes: val('notes'), payments: pays});
+      const gone = (x && Array.isArray(x.payments) ? x.payments : []).filter(p => p.pid && p.acct && !pays.some(q => q.pid === p.pid));
+      if (gone.length) msg = await undoAdds(gone); },
+    get done() { return (x ? 'Saved.' : (R ? 'Invoice added.' : 'Bill added.')) + (msg ? ' ' + msg : ''); },
     onDelete: x ? () => del(k, x, R ? 'Invoice' : 'Bill') : null});
   U.dlg.getPays = () => pays;
 }
 function fRecv(k, id, key) {
   const R = k === 'rec', x = id ? find(k, id) : null; if (!x) return toast('That record no longer exists.', true);
-  const info = invInfo(x, today());
+  const info = invInfo(x, today()), H = U.recvHint && U.recvHint.k === k ? U.recvHint : null;
+  const accs = S.bank.slice().sort((a, b) => accName(a).localeCompare(accName(b)));
+  let last = ''; try { last = localStorage.getItem('cyrox-cf-acct-' + k) || ''; } catch {}
+  const acct0 = H?.acct || (accs.some(a => a.id === last) ? last : accs[0]?.id || '');
+  let choice = H ? 'included' : '', auto = false, msg = '';
+  const curAcc = () => { const r = find('bank', byId('f-acct')?.value || ''); return r ? bankInfo(r) : null; };
+  const drawBank = () => {
+    const el = byId('fbank'); if (!el) return;
+    const a = curAcc();
+    if (!a || !a.has) { choice = ''; el.innerHTML = `<p class="bkn mut">${a ? 'This account has no balance yet, so' : 'No account is linked, so'} no bank balance is changed.</p>`; return; }
+    const amt = num(val('amount')), d = val('date'), inAcc = a.cur === 'LKR' ? amt : a.rate ? amt / a.rate : null;
+    const okAdd = can('bank') && inAcc != null, nb = inAcc == null ? null : r2(a.bal + (R ? inAcc : -inAcc));
+    const sg = R ? 1 : -1, from = addD(today(), -MOVE_DAYS);
+    const seen = amt > 0 ? checksOf(a).find(c => !c.ok && c.d >= from && sg * c.move - taggedTo(k, a.id, c.stamp) >= amt * 0.98) : null;
+    if (!okAdd) choice = 'included';
+    else if (seen && !choice) { choice = 'included'; auto = true; }
+    else if (!seen && auto) { choice = ''; auto = false; }
+    const stamp = stampOf(a.checkedDate, a.checkedTime);
+    const note = seen ? `<p class="bkn okT">LKR ${money(sg * seen.move - taggedTo(k, a.id, seen.stamp))} ${R ? 'came into' : 'went out of'} this account by the balance check on ${esc(stampTxt(seen.stamp))} and is not marked against ${R ? 'an invoice' : 'a bill'} yet, so this ${R ? 'money' : 'payment'} is most likely already in the balance.</p>`
+      : choice === 'included' && isDate(d) && isDate(a.checkedDate) && a.checkedDate < d ? `<p class="bkn warnT">The balance was last checked before the date ${R ? 'received' : 'paid'}. Keep “already in” only if the money ${R ? 'was in the bank' : 'had left the bank'} by then.</p>` : '';
+    el.innerHTML = `<p class="bkn">Balance you last entered: <b>${esc(a.cur)} ${money(a.bal)}</b>${stamp ? ', checked ' + esc(stampTxt(stamp)) : ''}</p>
+      <div class="rads" role="radiogroup" aria-label="Bank balance">
+        <label class="rad"><input type="radio" name="inbank" value="included"${choice === 'included' ? ' checked' : ''}><span><b>${R ? 'The money is already in this balance' : 'The payment is already out of this balance'}</b><small>Nothing changes. Choose this if you entered the balance after the money ${R ? 'came in' : 'went out'}.</small></span></label>
+        <label class="rad${okAdd ? '' : ' off'}"><input type="radio" name="inbank" value="added"${choice === 'added' ? ' checked' : ''}${okAdd ? '' : ' disabled'}><span><b>${R ? 'Add it to the balance' : 'Take it off the balance'}${nb != null && okAdd ? `: ${money(a.bal)} → ${money(nb)}` : ''}</b><small>${!can('bank') ? 'Only a user who can edit Bank and cash can change a balance.' : inAcc == null ? 'Enter the exchange rate on this account first.' : (a.cur !== 'LKR' ? `LKR ${money(amt)} is ${esc(a.cur)} ${money(inAcc)} at ${esc(a.rate)}. ` : '') + `Choose this if the money ${R ? 'came in' : 'went out'} after you last entered the balance.`}</small></span></label>
+      </div>${note}`;
+  };
   openForm({key, title: R ? 'Record money received' : 'Record payment made', saveLabel: R ? 'Save receipt' : 'Save payment', focus: 'amount',
     top: `<p><b>${esc(info.party)}</b>${info.no ? ' · ' + esc(info.no) : ''}</p><div class="sumbox"><div><span>${R ? 'Invoice' : 'Bill'} amount</span><b>${money(info.amt)}</b></div><div><span>${R ? 'Received' : 'Paid'} so far</span><b>${money(info.paid)}</b></div><div><span>Balance</span><b>${money(info.bal)}</b></div></div>`,
-    values: {date: today(), amount: info.bal, method: 'Bank transfer'},
+    values: {date: H && isDate(H.d) ? H.d : today(), amount: H ? r2(Math.min(info.bal, H.amount)) : info.bal, method: 'Bank transfer'},
     fields: [{id: 'amount', label: 'Amount (LKR)', type: 'number', req: 1, hint: 'The full balance is filled in. Change it for a part payment.'}, {id: 'date', label: R ? 'Date received' : 'Date paid', type: 'date', req: 1},
       {id: 'method', label: 'Paid by', type: 'select', opts: METHODS}, {id: 'note', label: 'Reference', ph: 'Cheque no. or bank reference'}],
-    check: () => !(num(val('amount')) > 0) ? 'Enter an amount above zero.' : num(val('amount')) > info.bal + 0.005 ? `The amount is more than the balance of LKR ${money(info.bal)}.` : '',
-    onSave: async () => { const d = strip(x); d.payments = [...(Array.isArray(x.payments) ? x.payments : []), {date: val('date'), amount: nv('amount'), method: val('method'), note: val('note')}]; await put(k, id, d); },
-    done: R ? 'Money received recorded.' : 'Payment recorded.'});
+    extra: `<div class="sub"><h3>Bank account</h3><label for="f-acct"><span>${R ? 'Paid into' : 'Paid from'}</span><select id="f-acct">${accs.map(a => `<option value="${esc(a.id)}">${esc(accName(a))} (${esc(a.currency || 'LKR')})</option>`).join('')}<option value="">${R ? 'Not into a bank account' : 'Not from a bank account'}</option></select></label><div id="fbank"></div></div>`,
+    onExtra: () => {
+      byId('f-acct').value = acct0;
+      byId('f-acct').addEventListener('change', () => { choice = ''; auto = false; drawBank(); });
+      fel('amount').addEventListener('input', drawBank); fel('date').addEventListener('input', drawBank);
+      byId('fbank').addEventListener('change', e => { if (e.target.name === 'inbank') { choice = e.target.value; auto = false; drawBank(); } });
+      drawBank(); },
+    check: () => { const amt = num(val('amount'));
+      if (!(amt > 0)) return 'Enter an amount above zero.';
+      if (amt > info.bal + 0.005) return `The amount is more than the balance of LKR ${money(info.bal)}.`;
+      const a = curAcc(); if (a && a.has && !choice) return R ? 'Choose whether this money is already in the bank balance, or should be added to it.' : 'Choose whether this payment is already out of the bank balance, or should be taken off it.';
+      return ''; },
+    onSave: async () => {
+      const raw = find('bank', byId('f-acct').value), a = raw ? bankInfo(raw) : null, amt = r2(num(val('amount'))), cur = find(k, id) || x;
+      const p = {date: val('date'), amount: amt, method: val('method'), note: val('note')};
+      let b = null;
+      if (a) { p.acct = a.id; try { localStorage.setItem('cyrox-cf-acct-' + k, a.id); } catch {} }
+      if (a && a.has && choice === 'included') p.chk = H && H.acct === a.id ? H.chk : pickCheck(k, raw, amt);
+      if (a && a.has && choice === 'added') {
+        const ch = r2((R ? 1 : -1) * (a.cur === 'LKR' ? amt : amt / a.rate)), nb = r2(a.bal + ch);
+        p.pid = newId(); p.added = ch;
+        b = strip(raw); b.balance = nb;
+        b.history = [{d: today(), t: nowHM(), bal: nb, pid: p.pid, note: (R ? 'Received: ' : 'Paid: ') + [cur.no, cur.party].filter(Boolean).join(' · ')}, ...(Array.isArray(raw.history) ? raw.history : [])].slice(0, 30);
+        msg = `${accName(raw)} is now ${a.cur} ${money(nb)}.`;
+      }
+      const d = strip(cur); d.payments = [...(Array.isArray(cur.payments) ? cur.payments : []), p]; await put(k, id, d);
+      if (b) await put('bank', raw.id, b);
+    },
+    get done() { return (R ? 'Money received recorded.' : 'Payment recorded.') + (msg ? ' ' + msg : ''); }});
 }
 function fSTL(id, key) {
   const s = id ? find('stl', id) : null; if (id && !s) return toast('That STL no longer exists.', true);
@@ -1220,7 +1433,8 @@ function openKey(key, vals) {
   if (vals && dlg.open) for (const [i, v] of Object.entries(vals)) { const e = byId(i); if (e && e.value !== v) { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); } }
 }
 function act(s) {
-  const [c, v, f] = String(s).split(':');
+  const [c, v, f, g] = String(s).split(':');
+  if (c === 'mv') return moveAct(v, f, (g || '').replace('.', ':'));
   if (c === 'scroll') { route('dashboard'); setTimeout(() => byId(v)?.scrollIntoView(), 30); return; }
   if (c === 'bk') {
     if (v === 'replace') { const b = byId('rsReplace'); if (b && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Yes, replace everything'; return; } }
@@ -1347,7 +1561,7 @@ function saveSet(k, v) {
 }
 
 /* ---------- UI state ---------- */
-const persist = () => { try { const {dlg: _d, ...rest} = U; localStorage.setItem('cyrox-cf-ui', JSON.stringify(rest)); } catch {} };
+const persist = () => { try { const {dlg: _d, recvHint: _h, ...rest} = U; localStorage.setItem('cyrox-cf-ui', JSON.stringify(rest)); } catch {} };
 function route(h) {
   const v = h === 'stl' ? 'loans' : h;
   const prev = U.view; U.view = VIEWS.includes(v) && (v !== 'users' || isAdmin()) ? v : 'dashboard'; persist();
@@ -1385,7 +1599,7 @@ function start(saved) {
     const f = e.target.closest('[data-f]'); if (f) { const [k, v] = f.dataset.f.split(':'); U[k + 'F'] = v; persist(); if (M) rLedger(k); return; }
     const x = e.target.closest('[data-export]'); if (x) doExport(x.dataset.export);
   });
-  dlg.addEventListener('close', () => { U.dlg = null; });
+  dlg.addEventListener('close', () => { U.dlg = null; U.recvHint = null; });
   byId('lockForm').addEventListener('submit', submitLock);
   byId('forgotBtn').addEventListener('click', forgotPw);
   byId('lockOut').addEventListener('click', () => { if (auth?.currentUser) auth.signOut(); });
