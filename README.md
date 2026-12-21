@@ -1,0 +1,46 @@
+# Cyrox Cash Flow: how to use it
+
+The cash flow management system for Cyrox Natural Extract (Pvt) Ltd. It tracks money in hand (bank accounts and cash, with the date and time each balance was checked), customer invoices, supplier bills, short-term loans (STL) and loans, and shows what will come in, what must go out, and whether a payment can be made on a given date. All amounts are in LKR.
+
+## Opening it
+- **Link:** https://ujithskbj-source.github.io/cashflow/ (works in Chrome or Edge, on the PC and the phone).
+- **PC:** double-click **Add desktop shortcut.cmd** in this folder once. It puts a **Cyrox Cash Flow** shortcut on the desktop that opens the system in its own Edge window.
+- **Phone:** open the link in Chrome › ⋮ menu › **Install app** (or **Add to Home screen**). On an iPhone, open it in Safari › Share › **Add to Home Screen**.
+
+## Signing in
+- Use the **same username (email) and password as Cashbook**. Both apps use the same cloud account.
+- It asks for the password each time the app window or browser is opened. **Sign out** is at the bottom of the left menu (on a phone: **+ New › Sign out**).
+- **Forgot password?** on the sign-in screen emails you a link to set a new one. The new password then works for Cashbook too.
+
+## Your data
+- Every change is saved in your cloud account straight away (Google Firebase, project **cashbook-79cae**, the one Cashbook uses). Sign in on any day, on any device, and your records are there. The left menu shows **Saved in the cloud**.
+- Offline, you keep working: changes stay on the device and upload when the connection is back.
+- The records are stored at `users/{your account}/cashflow/…`, separate from Cashbook's books. The security rules (`firestore.rules`) let only your own account read or write them.
+
+## Backups
+- **Automatic, every 2 minutes (PC):** **Backup and restore › Choose backup folder**, pick **H: › My Drive › Cash Flow Backups** and allow it. While the system is open on the PC, it saves `CashFlow-backup-latest.json` and one file per day (the last 60 days are kept) whenever something changed. Google Drive uploads them. After the PC restarts, the browser may ask once to allow the folder again: choose **Allow on every visit**.
+- **By hand:** **Backup and restore › Download backup file**.
+- **Restore:** **Backup and restore › Restore from a backup**, pick a file, then **Add to my records** (keeps everything you have and adds what is only in the file) or **Replace my records** (makes your records exactly the file, on every device).
+
+## Updating the app
+The app is hosted on GitHub Pages from the repository `ujithskbj-source/cashflow`. After changing files, change `CACHE` in `sw.js` (for example to `cyrox-cashflow-2`), then in PowerShell in this folder:
+
+```
+git add -A
+git commit -m "Update cash flow"
+git push
+```
+
+GitHub Pages republishes within a minute or two, and open apps pick up the new version the next time they open online.
+
+## Firebase security rules
+`firestore.rules` holds the rules for the whole Firebase project: Cashbook's rule and the cash flow rule. If you ever change the rules in the Firebase console, paste all of this file, so neither app is locked out.
+
+## Files
+- `index.html`: the whole app (screens, calculations, sign-in, cloud saving, backups)
+- `firebase-config.js`: the Firebase project settings (not secret; the security rules protect the data)
+- `vendor/`: the Firebase library, the same one Cashbook uses
+- `sw.js`, `manifest.webmanifest`, `icons/`: offline use and installing as an app
+- `cyrox-logo.jpg`, `divine-extracts-logo.png`, `cashflow.ico`: logos and the desktop icon
+- `Add desktop shortcut.cmd`: creates or updates the desktop shortcut
+- `firestore.rules`: the security rules to paste into Firebase
