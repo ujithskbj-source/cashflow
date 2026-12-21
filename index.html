@@ -88,6 +88,19 @@ main{padding:22px clamp(16px,2.6vw,36px) 64px;max-width:1760px;width:100%;contai
 .cft td.past{text-align:center;color:var(--mut);font-size:13px;vertical-align:middle}
 .cft tr.hl td{background:var(--zone2)}
 .cft tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+/* access levels: hide what this user may not change */
+.ro-bank [data-open^="bank:"]:not(.it),.ro-rec [data-open^="rec:"]:not(.it),.ro-rec [data-open="pick:rec"],.ro-pay [data-open^="pay:"]:not(.it),.ro-pay [data-open="pick:pay"],
+.ro-stl [data-open^="stl:"]:not(.it),.ro-loans [data-open^="loan:"]:not(.it),.ro-all #quickBtn,.not-admin .admin-only,.not-admin [data-open="backup"],.not-admin [data-act^="bk:"],.not-admin #backupStatus,.not-admin #start{display:none!important}
+.ro-rec .it[data-open^="rec:"],.ro-pay .it[data-open^="pay:"],.ro-stl .it[data-open^="stl:"]{pointer-events:none}
+.ro-rec #nIn .hint,.ro-pay #nOut .hint{display:none}
+label[hidden]{display:none}
+.urow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2fr) auto minmax(80px,auto);gap:6px 18px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.urow:last-child{border-bottom:0}.urow b{font-weight:600}.urow small{display:block;color:var(--mut);font-size:13px}
+.urow .uacc{font-size:15px}
+@container (max-width:720px){.urow{grid-template-columns:minmax(0,1fr) auto}.urow .uacc{grid-column:1/-1;grid-row:2}}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:8px;max-width:900px}
+.rolebadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;background:var(--zone2);color:var(--brandT);font-size:13px;font-weight:600;vertical-align:middle}
+.lockbox #lockOut{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .conn{padding:10px max(16px,2.5vw);background:var(--warnBg);color:var(--warn);font-weight:600;font-size:15px}
 .view[hidden]{display:none}
 .panel{background:var(--zone);padding:clamp(16px,2.2vw,24px);margin-top:18px;border-radius:12px}
@@ -273,6 +286,7 @@ dialog footer .sp{flex:1}
  nav.side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:var(--bg);z-index:20;box-shadow:0 -4px 16px #0000001a}
  nav.side a{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 2px;font-size:13px;min-height:54px;justify-content:center;text-align:center}
  nav.side .l{display:none}nav.side .l2{display:block;white-space:nowrap}
+ nav.side .navusers{display:none}
  nav.side .bdg{position:absolute;top:2px;left:calc(50% + 6px);margin:0;font-size:13px;line-height:18px;min-width:20px}
  .navfoot{display:none}
  main{padding-bottom:110px}
@@ -297,8 +311,9 @@ dialog footer .sp{flex:1}
     </div>
     <p class="err" id="lockErr" role="alert"></p>
     <button class="btn primary" id="lockBtn" type="submit" hidden>Sign in</button>
+    <button class="btn" id="lockOut" type="button" hidden>Sign out</button>
     <button class="lnk" id="forgotBtn" type="button" hidden>Forgot password?</button>
-    <p class="note" id="lockNote" hidden>Use the same username and password as your Cashbook.</p>
+    <p class="note" id="lockNote" hidden>Your username is your email address. First time here? Type your email and press Forgot password? to set your password.</p>
   </form>
 </div>
 <div id="busy" role="status" hidden>Saving…</div>
@@ -320,7 +335,8 @@ dialog footer .sp{flex:1}
   <a href="#payables"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V3.5M7 8l5-5 5 5M4 16v4h16v-4"/></svg><span class="l">To pay</span><span class="l2">Pay</span><i class="bdg" id="bd-payables"></i></a>
   <a href="#loans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span class="l">Loans and STL</span><span class="l2">Loans</span><i class="bdg" id="bd-loans"></i></a>
   <a href="#cashflow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-6M20 20V9"/></svg><span class="l">Cash flow report</span><span class="l2">Reports</span><i class="bdg"></i></a>
-  <div class="navfoot"><div id="syncStatus" class="sync"></div><div id="backupStatus" class="sync"></div><p>Cyrox Natural Extract (Pvt) Ltd<br><button type="button" class="lnk" data-open="backup">Backup and restore</button> · <button type="button" class="lnk" data-open="lock">Sign out</button></p></div>
+  <a href="#users" class="admin-only navusers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg><span class="l">Users and access</span><span class="l2">Users</span><i class="bdg"></i></a>
+  <div class="navfoot"><div id="whoami" class="sync"></div><div id="syncStatus" class="sync"></div><div id="backupStatus" class="sync"></div><p>Cyrox Natural Extract (Pvt) Ltd<br><button type="button" class="lnk" data-open="backup">Backup and restore</button> · <button type="button" class="lnk" data-open="lock">Sign out</button></p></div>
 </nav>
 <main>
 
@@ -348,7 +364,7 @@ dialog footer .sp{flex:1}
         <div class="opts">
           <label class="tog" for="optOverdue"><input type="checkbox" id="optOverdue"> Count overdue receivables as money coming in</label>
           <label class="tog" for="optOD"><input type="checkbox" id="optOD"> Use approved overdraft limits if needed</label>
-          <p>These two settings apply to every forecast in the app.</p>
+          <p id="optNote">These two settings apply to every forecast in the app.</p>
         </div>
       </div>
       <table id="reqCalc" class="calc"></table>
@@ -434,6 +450,23 @@ dialog footer .sp{flex:1}
   <p class="note">Actual = what you recorded as received and paid, by date. Forecast = amounts still outstanding, by expected date, from today onwards.</p>
 </section>
 
+<section id="v-users" class="view admin-only" aria-label="Users and access" hidden>
+  <div class="head">
+    <div><h1>Users and access</h1><p>Only you, the administrator, can see this page and decide who can see or change the records.</p></div>
+    <div class="acts"><button class="btn primary" type="button" data-open="user:new">+ Add user</button></div>
+  </div>
+  <article class="panel"><div id="usersList"></div></article>
+  <article class="panel">
+    <h2>How to give someone a sign-in</h2>
+    <ol class="steps">
+      <li>Press <b>+ Add user</b>, type their name and email, and choose what they can do. For your Managing Director, choose <b>View only</b>.</li>
+      <li>Create their sign-in in Firebase: open <a href="https://console.firebase.google.com/project/cashbook-79cae/authentication/users" target="_blank" rel="noopener">Firebase › Authentication › Users</a> (signed in as ujithskbj@gmail.com), press <b>Add user</b>, enter the same email and a temporary password, then <b>Add user</b>.</li>
+      <li>Send them the link <b>https://ujithskbj-source.github.io/cashflow/</b>. On the sign-in screen they type their email and press <b>Forgot password?</b> to set their own password. You never need to know it.</li>
+      <li>To stop someone's access, press <b>Edit</b> and choose <b>Switched off</b>, or <b>Delete</b> them. It takes effect at once, on every device.</li>
+    </ol>
+  </article>
+</section>
+
 </main>
 </div>
 <dialog id="dlg" aria-label="Form"></dialog>
@@ -474,7 +507,17 @@ const daysTxt = n => n === 0 ? 'today' : n > 0 ? 'in ' + n + ' day' + (n === 1 ?
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const isoWk = s => { const d = pd(s); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const y = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - y) / 864e5 - 3 + (y.getDay() + 6) % 7) / 7); };
 
-const VIEWS = ['dashboard', 'bank', 'receivables', 'payables', 'loans', 'cashflow'];
+const VIEWS = ['dashboard', 'bank', 'receivables', 'payables', 'loans', 'cashflow', 'users'];
+/* Access: this account is always the administrator (the same id is written into firestore.rules). Everyone else
+   needs a member record that the administrator creates on the Users and access page. */
+const ADMIN_UID = '8mmPFyVxfVYZLimYcIttLv1JQ0C3', COMPANY = 'cyrox';
+const SECTIONS = [['bank', 'Bank and cash'], ['rec', 'To receive'], ['pay', 'To pay'], ['stl', 'Short-term loans'], ['loans', 'Loans']];
+const ACCESS = [['viewer', 'View only: sees everything, changes nothing'], ['editor', 'Can edit everything'], ['custom', 'Custom: choose for each section']];
+let ME = {role: null, perm: {}, name: ''};
+const isAdmin = () => ME.role === 'admin';
+const can = c => ME.role === 'admin' || ME.role === 'editor' || (ME.role === 'custom' && c !== 'settings' && ME.perm?.[c] === 'edit');
+const canAny = () => ME.role === 'admin' || ME.role === 'editor' || (ME.role === 'custom' && SECTIONS.some(([c]) => ME.perm?.[c] === 'edit'));
+const roleName = r => ({admin: 'Administrator', viewer: 'View only', editor: 'Can edit everything', custom: 'Custom access'})[r] || '';
 const COLS = ['bank', 'rec', 'pay', 'stl', 'loans'];
 const FREQ = {Monthly: 1, Quarterly: 3, 'Semi-annual': 6, Annual: 12};
 const ACC_TYPES = ['Current account', 'Savings account', 'Fixed deposit', 'Foreign currency account', 'Cash in hand', 'Petty cash', 'Other'];
@@ -488,7 +531,7 @@ const QUICK = [['pick:rec', 'Money received', 'A customer paid an invoice', 'in'
   ['bank:all', 'Bank balances', "Enter today's balances"], ['rec:new', 'New sales invoice', 'Money a customer will pay you'],
   ['pay:new', 'New supplier bill', 'Money you must pay a supplier'], ['stl:new', 'New short-term loan', 'An STL drawn from a bank'],
   ['loan:new', 'New loan or lease', 'Repaid in installments'], ['bank:new', 'New bank account', 'Or cash in hand, petty cash'],
-  ['backup', 'Backup and restore', 'Google Drive backup, download or restore'], ['lock', 'Sign out', 'Ask for the password again']];
+  ['backup', 'Backup and restore', 'Google Drive backup, download or restore'], ['users', 'Users and access', 'Who can see or change the records'], ['lock', 'Sign out', 'Ask for the password again']];
 
 const S = {bank: [], rec: [], pay: [], stl: [], loans: [], set: {}, got: new Set(), db: null, conn: 'connecting'};
 const U = {view: 'dashboard', reqAmt: '', reqDate: '', recQ: '', recF: 'open', payQ: '', payF: 'open', cfP: 'week', cfFrom: '', cfN: '', dlg: null};
@@ -559,10 +602,32 @@ function model() {
 /* ---------- rendering ---------- */
 function render() {
   M = model();
-  rNav(); rDash(); rBank(); rLedger('rec'); rLedger('pay'); rLoansView(); rCF(); rLists();
+  rNav(); rDash(); rBank(); rLedger('rec'); rLedger('pay'); rLoansView(); rCF(); rLists(); rUsers();
   byId('optOverdue').checked = !!S.set.countOverdue; byId('optOD').checked = !!S.set.useOD;
-  const ready = S.got.has('set') && !!S.db;
+  const ready = S.got.has('set') && !!S.db && can('settings');
   byId('optOverdue').disabled = !ready; byId('optOD').disabled = !ready;
+  byId('optNote').textContent = S.db && !can('settings') ? 'These two settings apply to every forecast in the app. Only the administrator or a user who can edit everything can change them.' : 'These two settings apply to every forecast in the app.';
+}
+function applyRole() {
+  const b = document.body.classList;
+  b.toggle('not-admin', !isAdmin());
+  for (const [c] of SECTIONS) b.toggle('ro-' + c, !can(c));
+  b.toggle('ro-all', !canAny());
+  const w = byId('whoami');
+  w.innerHTML = user && ME.role ? `<b>${esc(ME.name || user.email || '')}</b>${esc(roleName(ME.role))}` : '';
+  if (U.view === 'users' && !isAdmin()) route('dashboard');
+}
+function accessText(m) {
+  if (m.role === 'editor') return 'Can edit everything';
+  if (m.role === 'custom') { const ed = SECTIONS.filter(([c]) => m.perm?.[c] === 'edit').map(x => x[1]); return ed.length ? 'Sees everything; can edit ' + ed.join(', ') : 'View only'; }
+  return 'View only: sees everything, changes nothing';
+}
+function rUsers() {
+  const el = byId('usersList'); if (!el || !isAdmin()) return;
+  const L = (S.members || []).slice().sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+  el.innerHTML = `<div class="urow"><div><b>${esc(user?.email || '')}</b><small>You</small></div><div class="uacc">Administrator: full control of all records, users and backups</div><div><span class="chip Paid">Active</span></div><div></div></div>` +
+    (L.length ? L.map(m => `<div class="urow"><div><b>${esc(m.name || m.id)}</b><small>${esc(m.id)}</small></div><div class="uacc">${esc(accessText(m))}</div><div><span class="chip ${m.active === false ? 'Overdue' : 'Paid'}">${m.active === false ? 'Switched off' : 'Active'}</span></div><div class="rowacts"><button class="btn" type="button" data-open="user:edit:${esc(m.id)}">Edit</button></div></div>`).join('')
+      : '<p class="empty">No other users yet. Press “+ Add user” to give someone access.</p>');
 }
 function rNav() {
   const oR = M.rec.filter(x => x.status === 'Overdue').length, oP = M.pay.filter(x => x.status === 'Overdue').length;
@@ -762,7 +827,10 @@ const errMsg = e => { const m = emsg(e); return e?.human ? m : e?.code === 'perm
 const FB = window.FIREBASE_CONFIG && window.firebase ? window.firebase : null;
 let auth = null, fs = null, user = null, unsub = null, pendingN = 0, lastSync = 0;
 const DEVICE = (() => { try { let d = localStorage.getItem('cyrox-cf-device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('cyrox-cf-device', d); } return d; } catch { return 'web'; } })();
-const CF = () => fs.collection('users').doc(user.uid).collection('cashflow');
+const CO = () => fs.collection('companies').doc(COMPANY);
+const CF = () => CO().collection('records');          // the company's records, shared with the users you allow
+const MEMBERS = () => CO().collection('members');     // one document per user, named by their email
+const OLD = () => fs.collection('users').doc(user.uid).collection('cashflow');   // where the first version kept records
 const docKey = (col, id) => col + '__' + id;
 const newId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const cloudDoc = r => { const d = {...r}; delete d.id; const text = JSON.stringify(d); if (text.length > 190000) throw Object.assign(new Error('This record is too large to save.'), {human: true}); return {d: text, u: Date.now(), by: DEVICE, t: FB.firestore.FieldValue.serverTimestamp()}; };
@@ -852,9 +920,17 @@ function openForm(spec) {
   (spec.focus ? fel(spec.focus) : $('#frm input,#frm select'))?.focus();
 }
 function closeDlg() { if (dlg.open) dlg.close(); U.dlg = null; }
+/* which section an action changes, so it can be checked against this user's access */
+function allowed(key) {
+  const [k, mode] = String(key).split(':');
+  if (k === 'menu' || k === 'lock') return true;
+  if (k === 'backup' || k === 'users' || k === 'user') return isAdmin();
+  const c = k === 'pick' ? mode : k === 'loan' ? 'loans' : k;
+  return SECTIONS.some(([s]) => s === c) ? can(c) : false;
+}
 function openMenu() {
   U.dlg = {key: 'menu'};
-  dlg.innerHTML = `<div class="dw">${dhead('What do you want to record?')}<div class="fbody"><div class="qgrid">${QUICK.map(q => `<button type="button" class="qa ${q[3] || ''}" data-open="${q[0]}"><b>${esc(q[1])}</b><small>${esc(q[2])}</small></button>`).join('')}</div></div></div>`;
+  dlg.innerHTML = `<div class="dw">${dhead('What do you want to record?')}<div class="fbody"><div class="qgrid">${QUICK.filter(q => allowed(q[0])).map(q => `<button type="button" class="qa ${q[3] || ''}" data-open="${q[0]}"><b>${esc(q[1])}</b><small>${esc(q[2])}</small></button>`).join('')}</div></div></div>`;
   showDlg(); $('.qa', dlg)?.focus();
 }
 function openPick(k) {
@@ -998,7 +1074,7 @@ const BK = (() => {
   const records = () => ({bank: S.bank, rec: S.rec, pay: S.pay, stl: S.stl, loans: S.loans, settings: S.set.id ? [S.set] : []});
   const fileText = () => JSON.stringify({app: 'cyrox-cashflow', version: 1, saved: new Date().toISOString(), data: records()}, null, 1);
   const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
-  const ready = () => !!S.db && S.got.size >= 6;
+  const ready = () => !!S.db && S.got.size >= 6 && isAdmin();
   async function init() {
     if (!can) return;
     try { dir = await idb('readonly', s => s.get('dir')); } catch {}
@@ -1039,7 +1115,7 @@ const BK = (() => {
   const ago = ms => { if (!ms) return 'not yet'; const s = (Date.now() - ms) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : new Date(ms).toLocaleString('en-GB'); };
   function status() {
     const el = byId('backupStatus'); if (!el) return;
-    el.innerHTML = !can || !user ? '' : !dir ? '<b class="warnT">Drive backup off</b><button type="button" class="lnk" data-act="bk:choose">Set it up</button>'
+    el.innerHTML = !can || !user || !isAdmin() ? '' : !dir ? '<b class="warnT">Drive backup off</b><button type="button" class="lnk" data-act="bk:choose">Set it up</button>'
       : perm !== 'granted' ? '<b class="warnT">Drive backup paused</b><button type="button" class="lnk" data-act="bk:resume">Resume</button>'
       : err ? '<b class="bad">Drive backup problem</b>' + esc(err) : '<b>Drive backup · every 2 min</b>Last ' + ago(st.last);
   }
@@ -1058,7 +1134,7 @@ const BK = (() => {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     toast('Downloading ' + name);
   }
-  return {init, choose, resume, stop, run, status, card, download, fileText, get can() { return can; }, get off() { return can && !dir; }, get paused() { return can && !!dir && perm !== 'granted'; }};
+  return {init, choose, resume, stop, run, status, card, download, fileText, get can() { return can; }, get off() { return isAdmin() && can && !dir; }, get paused() { return isAdmin() && can && !!dir && perm !== 'granted'; }};
 })();
 let restoreFile = null;
 function fBackup() {
@@ -1100,11 +1176,42 @@ function restore(mode) {
   restoreFile = null; closeDlg();
   toast(ops.length ? `Restored: ${ops.length} record${ops.length === 1 ? '' : 's'} ${mode === 'replace' ? 'changed' : 'added'}.` : 'Nothing to add: you already have every record in that file.');
 }
+/* ---------- users and access (administrator only) ---------- */
+function fUser(id, key) {
+  const m = id ? (S.members || []).find(x => x.id === id) : null; if (id && !m) return toast('That user no longer exists.', true);
+  const accLabel = r => (ACCESS.find(a => a[0] === r) || ACCESS[0])[1];
+  const vals = {name: m?.name || '', access: accLabel(m?.role || 'viewer'), active: m?.active === false ? 'Switched off' : 'Active'};
+  SECTIONS.forEach(([c]) => { vals['p_' + c] = m?.perm?.[c] === 'edit' ? 'Can edit' : 'View only'; });
+  const showPerms = () => { const custom = val('access') === ACCESS[2][1]; SECTIONS.forEach(([c]) => { const l = fel('p_' + c)?.closest('label'); if (l) l.hidden = !custom; }); };
+  openForm({key, title: m ? 'Edit user' : 'Add user', saveLabel: m ? 'Save' : 'Add user',
+    top: m ? `<p><b>${esc(m.id)}</b></p>` : '<p class="mut">After adding them here, create their sign-in in Firebase (see the steps on this page).</p>',
+    values: vals,
+    fields: [{id: 'name', label: 'Name', req: 1, ph: 'e.g. Managing Director'}, ...(m ? [] : [{id: 'email', label: 'Email (their username)', type: 'email', req: 1}]),
+      {id: 'access', label: 'What can they do?', type: 'select', opts: ACCESS.map(a => a[1]), wide: 1},
+      ...SECTIONS.map(([c, l]) => ({id: 'p_' + c, label: l, type: 'select', opts: ['View only', 'Can edit']})),
+      {id: 'active', label: 'Access', type: 'select', opts: ['Active', 'Switched off']}],
+    onExtra: () => { showPerms(); fel('access').addEventListener('change', showPerms); },
+    check: () => { if (m) return ''; const em = val('email').toLowerCase();
+      if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(em)) return 'Enter a valid email address.';
+      if (em === String(user?.email || '').toLowerCase()) return 'That is your own account: you are already the administrator.';
+      if ((S.members || []).some(x => x.id === em)) return 'That email is already on the list. Press Edit next to it instead.'; return ''; },
+    onSave: async () => {
+      const em = m ? m.id : val('email').toLowerCase(), role = (ACCESS.find(a => a[1] === val('access')) || ACCESS[0])[0];
+      const perm = {}; SECTIONS.forEach(([c]) => { perm[c] = role === 'editor' || (role === 'custom' && val('p_' + c) === 'Can edit') ? 'edit' : 'view'; });
+      cloudWrite(MEMBERS().doc(em).set({name: val('name'), email: em, role, perm, active: val('active') === 'Active', updated: Date.now(), by: user.email || ''}));
+    },
+    done: m ? 'User saved.' : 'User added. Now create their sign-in in Firebase.',
+    onDelete: m ? () => { const raw = {...m}; delete raw.id; cloudWrite(MEMBERS().doc(m.id).delete());
+      toast((m.name || m.id) + ' removed: no more access.', false, () => { cloudWrite(MEMBERS().doc(m.id).set(raw)); toast('Restored.'); }); } : null});
+}
 function openKey(key, vals) {
   const [k, mode, id] = String(key).split(':');
+  if (!allowed(key)) { if (S.db) toast(k === 'backup' || k === 'users' || k === 'user' ? 'Only the administrator can do that.' : 'You can see this, but you are not allowed to change it.', true); return; }
   if (k === 'menu') openMenu();
   else if (k === 'lock') { closeDlg(); lockNow(); }
   else if (k === 'backup') fBackup();
+  else if (k === 'users') { closeDlg(); route('users'); }
+  else if (k === 'user') fUser(mode === 'edit' ? key.slice('user:edit:'.length) : null, key);
   else if (k === 'pick') openPick(mode);
   else if (k === 'bank') mode === 'all' ? fBankAll(key) : mode === 'upd' ? fBankUpd(id, key) : fBank(mode === 'edit' ? id : null, key);
   else if (k === 'rec' || k === 'pay') mode === 'recv' ? fRecv(k, id, key) : fInv(k, mode === 'edit' ? id : null, key);
@@ -1152,21 +1259,52 @@ function setConn(c) {
    app window or browser is closed, so the system asks for the password each time it is opened. */
 let lockMode = 'wait';
 function showLock(mode, msg) {
-  lockMode = mode; const wait = mode === 'wait';
+  lockMode = mode; const wait = mode === 'wait' || mode === 'denied';
   byId('lock').hidden = false;
   byId('lockMsg').textContent = msg || 'Sign in to open the system.';
   byId('lockFields').hidden = byId('lockBtn').hidden = byId('forgotBtn').hidden = byId('lockNote').hidden = wait;
+  byId('lockOut').hidden = mode !== 'denied';
   byId('lockErr').textContent = ''; byId('lgPass').value = '';
   if (!wait) setTimeout(() => (byId('lgEmail').value ? byId('lgPass') : byId('lgEmail')).focus(), 30);
 }
-function clearData() { unsub?.(); unsub = null; S.db = null; for (const c of COLS) S[c] = []; S.set = {}; S.got.clear(); render(); }
-function lockNow() { closeDlg(); clearData(); if (auth?.currentUser) auth.signOut(); else showLock('enter'); }
+let unsubMe = null, unsubMembers = null;
+const NOBODY = () => ({role: null, perm: {}, name: ''});
+function clearData() { unsub?.(); unsub = null; unsubMembers?.(); unsubMembers = null; S.db = null; S.members = []; for (const c of COLS) S[c] = []; S.set = {}; S.got.clear(); render(); }
+function lockNow() { closeDlg(); unsubMe?.(); unsubMe = null; clearData(); ME = NOBODY(); applyRole(); if (auth?.currentUser) auth.signOut(); else showLock('enter'); }
 function startData() {
   S.db = DB; byId('lock').hidden = true; setConn('ok');
   unsub?.();
   unsub = CF().onSnapshot({includeMetadataChanges: true}, snap => { applySnap(snap); syncStatus(snap.metadata); BK.status(); },
     e => { setConn('err'); toast(errMsg(e), true); });
-  BK.init();
+  if (isAdmin()) {
+    unsubMembers?.();
+    unsubMembers = MEMBERS().onSnapshot(s => { S.members = s.docs.map(d => ({...d.data(), id: d.id})); rUsers(); }, () => {});
+    BK.init(); moveOld();
+  }
+}
+/* who is signing in: the administrator, a user the administrator added, or someone without access */
+function signedIn(u) {
+  if (u.uid === ADMIN_UID) { ME = {role: 'admin', perm: {}, name: ''}; applyRole(); startData(); return; }
+  const em = String(u.email || '').toLowerCase();
+  showLock('wait', 'Checking your access…');
+  unsubMe?.();
+  unsubMe = MEMBERS().doc(em).onSnapshot(s => {
+    const m = s.exists ? s.data() : null;
+    if (!m || m.active === false) { ME = NOBODY(); clearData(); applyRole(); closeDlg(); showLock('denied', `${u.email} does not have access to the cash flow system${m ? ' any more' : ' yet'}. Ask the administrator.`); return; }
+    const was = ME.role; ME = {role: m.role, perm: m.perm || {}, name: m.name || ''}; applyRole();
+    if (!unsub) startData(); else render();
+    if (was && was !== m.role) toast('The administrator changed your access: ' + roleName(m.role) + '.');
+  }, e => showLock('denied', 'Your access could not be checked: ' + emsg(e)));
+}
+/* the first version kept your records under your own account; move them into the shared company records once */
+async function moveOld() {
+  try {
+    const old = await OLD().get(); if (old.empty) return;
+    const cur = await CF().get(); if (!cur.empty) return;
+    const docs = old.docs;
+    for (let i = 0; i < docs.length; i += 400) { const b = fs.batch(); docs.slice(i, i + 400).forEach(d => b.set(CF().doc(d.id), d.data())); await b.commit(); }
+    toast(`Moved ${plural(docs.length, 'record')} into the shared company records.`);
+  } catch { /* nothing to move, or offline: tried again next time */ }
 }
 const authMsg = x => ({'auth/invalid-credential': 'The username or password is not right.', 'auth/invalid-login-credentials': 'The username or password is not right.',
   'auth/wrong-password': 'The username or password is not right.', 'auth/user-not-found': 'The username or password is not right.',
@@ -1181,11 +1319,11 @@ async function connect() {
     await auth.setPersistence(FB.auth.Auth.Persistence.SESSION);
   } catch (e) { showLock('wait', 'The system could not start: ' + emsg(e)); return; }
   try { const em = localStorage.getItem('cyrox-cf-email'); if (em) byId('lgEmail').value = em; } catch {}
-  auth.onAuthStateChanged(u => { user = u; if (u) startData(); else { clearData(); showLock('enter'); } syncStatus(); BK.status(); });
+  auth.onAuthStateChanged(u => { user = u; if (u) signedIn(u); else { unsubMe?.(); unsubMe = null; ME = NOBODY(); clearData(); applyRole(); showLock('enter'); } syncStatus(); BK.status(); });
 }
 async function submitLock(e) {
   e.preventDefault();
-  if (lockMode === 'wait') return;
+  if (lockMode === 'wait' || lockMode === 'denied') return;
   const em = byId('lgEmail').value.trim(), pw = byId('lgPass').value, err = byId('lockErr'), b = byId('lockBtn');
   err.textContent = '';
   if (!em || !pw) { err.textContent = 'Enter your username (email) and password.'; return; }
@@ -1212,7 +1350,7 @@ function saveSet(k, v) {
 const persist = () => { try { const {dlg: _d, ...rest} = U; localStorage.setItem('cyrox-cf-ui', JSON.stringify(rest)); } catch {} };
 function route(h) {
   const v = h === 'stl' ? 'loans' : h;
-  const prev = U.view; U.view = VIEWS.includes(v) ? v : 'dashboard'; persist();
+  const prev = U.view; U.view = VIEWS.includes(v) && (v !== 'users' || isAdmin()) ? v : 'dashboard'; persist();
   VIEWS.forEach(x => { byId('v-' + x).hidden = x !== U.view; });
   $$('#tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + U.view ? 'page' : 'false'));
   if (M) { rLedger('rec'); rLedger('pay'); }
@@ -1250,6 +1388,8 @@ function start(saved) {
   dlg.addEventListener('close', () => { U.dlg = null; });
   byId('lockForm').addEventListener('submit', submitLock);
   byId('forgotBtn').addEventListener('click', forgotPw);
+  byId('lockOut').addEventListener('click', () => { if (auth?.currentUser) auth.signOut(); });
+  applyRole();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   setInterval(() => { const t = today(); if (t !== lastDay) { lastDay = t; if (M) render(); } }, 60000);
   route(U.view); render(); connect();

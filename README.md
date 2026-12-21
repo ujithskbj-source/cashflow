@@ -12,10 +12,21 @@ The cash flow management system for Cyrox Natural Extract (Pvt) Ltd. It tracks m
 - It asks for the password each time the app window or browser is opened. **Sign out** is at the bottom of the left menu (on a phone: **+ New › Sign out**).
 - **Forgot password?** on the sign-in screen emails you a link to set a new one. The new password then works for Cashbook too.
 
+## Users and access
+- **You are always the administrator.** Your account (ujithskbj@gmail.com) is written into the app and into the security rules, so nobody else can manage users, backups or restores.
+- **Add a user:** **Users and access** in the left menu (on a phone: **+ New › Users and access**) › **+ Add user**. Enter their name and email and choose:
+  - **View only**: sees every page and figure, can't change anything (for example the Managing Director).
+  - **Can edit everything**: can add and change all records, but not users or backups.
+  - **Custom**: sees everything, and can edit only the sections you tick (Bank and cash, To receive, To pay, Short-term loans, Loans).
+- **Give them a sign-in:** new accounts can't sign themselves up (that is switched off in Firebase on purpose). Open **Firebase › Authentication › Users** (https://console.firebase.google.com/project/cashbook-79cae/authentication/users, signed in as ujithskbj@gmail.com), press **Add user**, and enter their email with a temporary password. Then send them the link; on the sign-in screen they type their email and press **Forgot password?** to choose their own password.
+- **Change or stop access:** **Edit** next to the user. **Switched off** or **Delete** takes effect at once, even if they are signed in.
+- The security rules enforce all of this on Google's side, not only in the app: a view-only user can't change a record even with technical tricks.
+- Their sign-in also opens Cashbook, but they only ever see their own (empty) Cashbook, never yours.
+
 ## Your data
 - Every change is saved in your cloud account straight away (Google Firebase, project **cashbook-79cae**, the one Cashbook uses). Sign in on any day, on any device, and your records are there. The left menu shows **Saved in the cloud**.
 - Offline, you keep working: changes stay on the device and upload when the connection is back.
-- The records are stored at `users/{your account}/cashflow/…`, separate from Cashbook's books. The security rules (`firestore.rules`) let only your own account read or write them.
+- The records are stored at `companies/cyrox/records/…`, separate from Cashbook's books, and the users you allow are listed at `companies/cyrox/members/…`. The security rules (`firestore.rules`) decide who can read or change them.
 
 ## Backups
 - **Automatic, every 2 minutes (PC):** **Backup and restore › Choose backup folder**, pick **H: › My Drive › Cash Flow Backups** and allow it. While the system is open on the PC, it saves `CashFlow-backup-latest.json` and one file per day (the last 60 days are kept) whenever something changed. Google Drive uploads them. After the PC restarts, the browser may ask once to allow the folder again: choose **Allow on every visit**.
