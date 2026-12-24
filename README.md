@@ -23,6 +23,14 @@ The cash flow management system for Cyrox Natural Extract (Pvt) Ltd. It tracks m
 - The security rules enforce all of this on Google's side, not only in the app: a view-only user can't change a record even with technical tricks.
 - Their sign-in also opens Cashbook, but they only ever see their own (empty) Cashbook, never yours.
 
+## Customers, categories and due dates
+- **Category** comes after the customer on a sales invoice. Choose one from the list, or **+ New category** to type a new one. It is saved with the invoice, shown in the list, searchable, and in the CSV export.
+- **Due date** fills in by itself from the invoice date, the customer and the category. You can always change it, and your date is kept. The note under the field says where the days came from.
+- The days come from, in this order: the credit period agreed for the customer and category, then the customer's last invoice, then other customers in the same category if they all have the same days.
+- **To receive > Customers** lists every customer with categories and credit days. New customers you type on an invoice appear there by themselves. The administrator and users who can edit everything can change the list. Changes apply to new invoices only.
+- **Duplicates are blocked:** an invoice number can be saved only once (INV-1001 and inv 1001 count as the same), and so can an invoice without a number for the same customer, date and amount. Supplier bills are checked per supplier. If only the customer, date and amount match but the numbers differ, the form warns and lets you save.
+- Customer names and credit terms are private records in your cloud account. Never put them in these files: this repository is public.
+
 ## Bank balances and money received: each amount counted once
 The bank balance is always the figure you saw at the bank. Marking an invoice received does **not** add to it unless you choose that, so the same money is never added twice to **Money in hand**. While money is already in the bank balance but its invoice is still open, the forecast would count it twice, so the app helps you close that gap:
 - **Updating a balance:** if an account went up (or down), the form lists the open invoices (or bills), with matching amounts first. Tick the ones the money was for. They are marked received (or paid) as already in this balance.
