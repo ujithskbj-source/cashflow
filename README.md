@@ -13,22 +13,31 @@ The cash flow management system for Cyrox Natural Extract (Pvt) Ltd. It tracks m
 - **Forgot password?** on the sign-in screen emails you a link to set a new one. The new password then works for Cashbook too.
 
 ## Users and access
-- **You are always the administrator.** Your account (ujithskbj@gmail.com) is written into the app and into the security rules, so nobody else can manage users, backups or restores.
+- **You are always the administrator.** Your account is written into the app and into the security rules, so nobody else can manage users, backups or restores.
 - **Add a user:** **Users and access** in the left menu (on a phone: **+ New › Users and access**) › **+ Add user**. Enter their name and email and choose:
   - **View only**: sees every page and figure, can't change anything (for example the Managing Director).
   - **Can edit everything**: can add and change all records, but not users or backups.
   - **Custom**: sees everything, and can edit only the sections you tick (Bank and cash, To receive, To pay, Short-term loans, Loans).
-- **Give them a sign-in:** new accounts can't sign themselves up (that is switched off in Firebase on purpose). Open **Firebase › Authentication › Users** (https://console.firebase.google.com/project/cashbook-79cae/authentication/users, signed in as ujithskbj@gmail.com), press **Add user**, and enter their email with a temporary password. Then send them the link; on the sign-in screen they type their email and press **Forgot password?** to choose their own password.
+- **Give them a sign-in:** new accounts can't sign themselves up (that is switched off in Firebase on purpose). Open **Firebase › Authentication › Users** (https://console.firebase.google.com/project/cashbook-79cae/authentication/users, signed in with your own Google account), press **Add user**, and enter their email with a temporary password. Then send them the link; on the sign-in screen they type their email and press **Forgot password?** to choose their own password.
 - **Change or stop access:** **Edit** next to the user. **Switched off** or **Delete** takes effect at once, even if they are signed in.
 - The security rules enforce all of this on Google's side, not only in the app: a view-only user can't change a record even with technical tricks.
 - Their sign-in also opens Cashbook, but they only ever see their own (empty) Cashbook, never yours.
 
-## Customers, categories and due dates
+## System Management
+**System Management** is in the left menu, between **Cash flow report** and **Users and access** (on a phone: **+ New › System Management**). It has three lists: **Customers**, **Suppliers** and **Categories**.
+- **Create:** open the list and press **+ Add customer**, **+ Add supplier** or **+ Add category**. Names you type on an invoice or bill are added by themselves.
+- **Edit:** press **Edit** next to the name. If you change a name, the saved invoices, bills and customers that use it get the new name too. Amounts, due dates and payments stay as they are.
+- **Credit days:** a customer has them per category, a supplier has one number that fills in the due date of new bills, and a category can have usual days for customers without their own.
+- **Delete:** the button is there only when nothing uses the name. **Undo** appears for a few seconds.
+- The same name cannot be added twice, even if it is typed a little differently.
+- The administrator and users who can edit everything can change these lists. Everyone else can only view them.
+
+
 - **Customer:** start typing and saved names appear below. Click a name, or use the arrow keys and press Enter, to confirm it. A name that is not saved yet has its own line, **+ New customer**. The supplier field on a bill works the same way.
 - **Category** comes after the customer on a sales invoice. Choose one from the list, or **+ New category** to type a new one. It is saved with the invoice, shown in the list, searchable, and in the CSV export.
 - **Due date** fills in by itself from the invoice date, the customer and the category. You can always change it, and your date is kept. The note under the field says where the days came from.
-- The days come from, in this order: the credit period agreed for the customer and category, then the customer's last invoice, then other customers in the same category if they all have the same days.
-- **To receive > Customers** lists every customer with categories and credit days. New customers you type on an invoice appear there by themselves. The administrator and users who can edit everything can change the list. Changes apply to new invoices only.
+- The days come from, in this order: the credit period agreed for the customer and category, then the category's usual credit days, then the customer's last invoice, then other customers in the same category if they all have the same days.
+- Customers and their credit days are kept in **System Management** (**To receive › Customers** opens the same list). Changed credit days apply to new invoices only.
 - **Duplicates are blocked:** an invoice number can be saved only once (INV-1001 and inv 1001 count as the same), and so can an invoice without a number for the same customer, date and amount. Supplier bills are checked per supplier. If only the customer, date and amount match but the numbers differ, the form warns and lets you save.
 - Customer names and credit terms are private records in your cloud account. Never put them in these files: this repository is public.
 

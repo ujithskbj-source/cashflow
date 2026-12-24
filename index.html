@@ -56,8 +56,9 @@ svg{flex:none}
 .brandline{height:4px;background:linear-gradient(90deg,#ccfed9,#95bbfe)}
 #quickBtn .s{display:none}
 
-.shell{display:grid;grid-template-columns:230px minmax(0,1fr)}
-nav.side{position:sticky;top:0;align-self:start;height:100vh;padding:18px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:var(--zone)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);background:linear-gradient(to right,var(--zone) 229px,var(--line) 229px 230px,transparent 230px)}
+nav.side{position:sticky;top:0;align-self:start;height:calc(100vh - 73px);overflow-y:auto;padding:18px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:var(--zone)}
+@media(min-width:900px) and (max-height:800px){nav.side{padding-block:10px;gap:2px}nav.side a{min-height:40px;padding-block:6px}.navfoot{padding-block:6px}.navfoot .sync{margin-bottom:4px}}
 nav.side a{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:46px}
 nav.side a:hover{background:var(--zone2)}
 nav.side a[aria-current=page]{background:var(--brand);color:#fff}
@@ -303,9 +304,11 @@ dialog footer .sp{flex:1}
 .sug li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:6px;font-size:15px;cursor:pointer}
 .sug li span{min-width:0;overflow-wrap:anywhere}.sug li small{flex:0 1 auto;text-align:right}
 .sug li:hover{background:var(--zone)}.sug li[aria-selected=true]{background:var(--zone2);font-weight:600}
-.custl{list-style:none;margin:0;padding:0}
-.custl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.custl small{display:block;font-size:14px;color:var(--mut)}.custl .nt{color:var(--ink)}
+#sysAdd[hidden]{display:none}#sysSeg{margin-bottom:16px}#sysSeg button span{margin-left:6px;font-weight:400}
+#sysList .urow{grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 7em auto}
+#sysList .urow .uacc span{display:block}
+@container (max-width:720px){#sysList .urow{grid-template-columns:minmax(0,1fr) auto}#sysList .urow .uacc,#sysList .urow .uuse{grid-column:1/-1;grid-row:auto}#sysList .urow .rowacts{grid-column:2;grid-row:1}}
+@media(max-width:420px){#sysSeg{display:flex}#sysSeg button{flex:1 1 auto;padding:0 8px}}
 .ctr{display:grid;grid-template-columns:minmax(0,1fr) 7.5em auto;gap:8px;align-items:end;margin-bottom:10px}
 .ctr .btn{min-height:44px}
 #dupHint:empty,#dueHint:empty{display:none}
@@ -317,11 +320,11 @@ dialog footer .sp{flex:1}
 #toast.bad{background:var(--out);color:#fff}
 
 @media(max-width:899px){
- .shell{grid-template-columns:minmax(0,1fr)}
- nav.side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:var(--bg);z-index:20;box-shadow:0 -4px 16px #0000001a}
+ .shell{grid-template-columns:minmax(0,1fr);background:none}
+ nav.side{position:fixed;inset:auto 0 0 0;height:auto;overflow:visible;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:var(--bg);z-index:20;box-shadow:0 -4px 16px #0000001a}
  nav.side a{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 2px;font-size:13px;min-height:54px;justify-content:center;text-align:center}
  nav.side .l{display:none}nav.side .l2{display:block;white-space:nowrap}
- nav.side .navusers{display:none}
+ nav.side .navusers,nav.side .navsys{display:none}
  nav.side .bdg{position:absolute;top:2px;left:calc(50% + 6px);margin:0;font-size:13px;line-height:18px;min-width:20px}
  .navfoot{display:none}
  main{padding-bottom:110px}
@@ -370,6 +373,7 @@ dialog footer .sp{flex:1}
   <a href="#payables"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V3.5M7 8l5-5 5 5M4 16v4h16v-4"/></svg><span class="l">To pay</span><span class="l2">Pay</span><i class="bdg" id="bd-payables"></i></a>
   <a href="#loans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span class="l">Loans and STL</span><span class="l2">Loans</span><i class="bdg" id="bd-loans"></i></a>
   <a href="#cashflow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-6M20 20V9"/></svg><span class="l">Cash flow report</span><span class="l2">Reports</span><i class="bdg"></i></a>
+  <a href="#system" class="navsys"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h8M18 18h2"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg><span class="l">System Management</span><span class="l2">System</span><i class="bdg"></i></a>
   <a href="#users" class="admin-only navusers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg><span class="l">Users and access</span><span class="l2">Users</span><i class="bdg"></i></a>
   <div class="navfoot"><div id="whoami" class="sync"></div><div id="syncStatus" class="sync"></div><div id="backupStatus" class="sync"></div><p>Cyrox Natural Extract (Pvt) Ltd<br><button type="button" class="lnk" data-open="backup">Backup and restore</button> · <button type="button" class="lnk" data-open="lock">Sign out</button></p></div>
 </nav>
@@ -447,7 +451,7 @@ dialog footer .sp{flex:1}
 <section id="v-payables" class="view" aria-label="To pay" hidden>
   <div class="head">
     <div><h1>To pay</h1><p>Supplier bills and the payments made against them.</p></div>
-    <div class="acts"><button class="btn" type="button" data-open="pay:new">+ New bill</button><button class="btn primary" type="button" data-open="pick:pay">Record payment made</button></div>
+    <div class="acts"><button class="btn" type="button" data-open="sup:list">Suppliers</button><button class="btn" type="button" data-open="pay:new">+ New bill</button><button class="btn primary" type="button" data-open="pick:pay">Record payment made</button></div>
   </div>
   <div id="payChips" class="fchips" role="group" aria-label="Show"></div>
   <label class="search" for="payQ">Search<input id="payQ" type="search" placeholder="Supplier, bill no. or note" autocomplete="off"></label>
@@ -485,6 +489,17 @@ dialog footer .sp{flex:1}
   <p class="note">Actual = what you recorded as received and paid, by date. Forecast = amounts still outstanding, by expected date, from today onwards.</p>
 </section>
 
+<section id="v-system" class="view" aria-label="System Management" hidden>
+  <div class="head">
+    <div><h1>System Management</h1><p id="sysIntro"></p></div>
+    <div class="acts"><button class="btn primary" type="button" id="sysAdd" data-open="cust:new">+ Add customer</button></div>
+  </div>
+  <div class="seg" id="sysSeg" role="group" aria-label="Show"></div>
+  <label class="search" for="sysQ">Search<input id="sysQ" type="search" autocomplete="off"></label>
+  <article class="panel"><div id="sysList"></div></article>
+  <p class="hint" id="sysHint"></p>
+</section>
+
 <section id="v-users" class="view admin-only" aria-label="Users and access" hidden>
   <div class="head">
     <div><h1>Users and access</h1><p>Only you, the administrator, can see this page and decide who can see or change the records.</p></div>
@@ -495,7 +510,7 @@ dialog footer .sp{flex:1}
     <h2>How to give someone a sign-in</h2>
     <ol class="steps">
       <li>Press <b>+ Add user</b>, type their name and email, and choose what they can do. For your Managing Director, choose <b>View only</b>.</li>
-      <li>Create their sign-in in Firebase: open <a href="https://console.firebase.google.com/project/cashbook-79cae/authentication/users" target="_blank" rel="noopener">Firebase › Authentication › Users</a> (signed in as ujithskbj@gmail.com), press <b>Add user</b>, enter the same email and a temporary password, then <b>Add user</b>.</li>
+      <li>Create their sign-in in Firebase: open <a href="https://console.firebase.google.com/project/cashbook-79cae/authentication/users" target="_blank" rel="noopener">Firebase › Authentication › Users</a> (signed in with your own Google account), press <b>Add user</b>, enter the same email and a temporary password, then <b>Add user</b>.</li>
       <li>Send them the link <b>https://ujithskbj-source.github.io/cashflow/</b>. On the sign-in screen they type their email and press <b>Forgot password?</b> to set their own password. You never need to know it.</li>
       <li>To stop someone's access, press <b>Edit</b> and choose <b>Switched off</b>, or <b>Delete</b> them. It takes effect at once, on every device.</li>
     </ol>
@@ -542,7 +557,7 @@ const daysTxt = n => n === 0 ? 'today' : n > 0 ? 'in ' + n + ' day' + (n === 1 ?
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const isoWk = s => { const d = pd(s); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const y = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - y) / 864e5 - 3 + (y.getDay() + 6) % 7) / 7); };
 
-const VIEWS = ['dashboard', 'bank', 'receivables', 'payables', 'loans', 'cashflow', 'users'];
+const VIEWS = ['dashboard', 'bank', 'receivables', 'payables', 'loans', 'cashflow', 'system', 'users'];
 /* Access: this account is always the administrator (the same id is written into firestore.rules). Everyone else
    needs a member record that the administrator creates on the Users and access page. */
 const ADMIN_UID = '8mmPFyVxfVYZLimYcIttLv1JQ0C3', COMPANY = 'cyrox';
@@ -553,7 +568,7 @@ const isAdmin = () => ME.role === 'admin';
 const can = c => ME.role === 'admin' || ME.role === 'editor' || (ME.role === 'custom' && c !== 'settings' && ME.perm?.[c] === 'edit');
 const canAny = () => ME.role === 'admin' || ME.role === 'editor' || (ME.role === 'custom' && SECTIONS.some(([c]) => ME.perm?.[c] === 'edit'));
 const roleName = r => ({admin: 'Administrator', viewer: 'View only', editor: 'Can edit everything', custom: 'Custom access'})[r] || '';
-const COLS = ['bank', 'rec', 'pay', 'stl', 'loans', 'cust'];
+const COLS = ['bank', 'rec', 'pay', 'stl', 'loans', 'cust', 'sup', 'cats'];
 const FREQ = {Monthly: 1, Quarterly: 3, 'Semi-annual': 6, Annual: 12};
 const ACC_TYPES = ['Current account', 'Savings account', 'Fixed deposit', 'Foreign currency account', 'Cash in hand', 'Petty cash', 'Other'];
 const CURR = ['LKR', 'USD', 'EUR', 'GBP', 'AUD', 'JPY', 'INR', 'CNY', 'AED'];
@@ -566,10 +581,10 @@ const QUICK = [['pick:rec', 'Money received', 'A customer paid an invoice', 'in'
   ['bank:all', 'Bank balances', "Enter today's balances"], ['rec:new', 'New sales invoice', 'Money a customer will pay you'],
   ['pay:new', 'New supplier bill', 'Money you must pay a supplier'], ['stl:new', 'New short-term loan', 'An STL drawn from a bank'],
   ['loan:new', 'New loan or lease', 'Repaid in installments'], ['bank:new', 'New bank account', 'Or cash in hand, petty cash'],
-  ['backup', 'Backup and restore', 'Google Drive backup, download or restore'], ['users', 'Users and access', 'Who can see or change the records'], ['lock', 'Sign out', 'Ask for the password again']];
+  ['system', 'System Management', 'Customers, suppliers and categories'], ['backup', 'Backup and restore', 'Google Drive backup, download or restore'], ['users', 'Users and access', 'Who can see or change the records'], ['lock', 'Sign out', 'Ask for the password again']];
 
-const S = {bank: [], rec: [], pay: [], stl: [], loans: [], cust: [], set: {}, got: new Set(), db: null, conn: 'connecting'};
-const U = {view: 'dashboard', reqAmt: '', reqDate: '', recQ: '', recF: 'open', payQ: '', payF: 'open', cfP: 'week', cfFrom: '', cfN: '', dlg: null};
+const S = {bank: [], rec: [], pay: [], stl: [], loans: [], cust: [], sup: [], cats: [], set: {}, got: new Set(), db: null, conn: 'connecting'};
+const U = {view: 'dashboard', reqAmt: '', reqDate: '', recQ: '', recF: 'open', payQ: '', payF: 'open', cfP: 'week', cfFrom: '', cfN: '', sysT: 'cust', sysQ: '', dlg: null};
 let M = null, pendingDlg = null, toastTimer = 0, lastDay = today();
 
 /* ---------- calculations ---------- */
@@ -637,7 +652,7 @@ function model() {
 /* ---------- rendering ---------- */
 function render() {
   M = model();
-  rNav(); rDash(); rBank(); rLedger('rec'); rLedger('pay'); rLoansView(); rCF(); rLists(); rUsers();
+  rNav(); rDash(); rBank(); rLedger('rec'); rLedger('pay'); rLoansView(); rCF(); rLists(); rSys(); rUsers();
   byId('optOverdue').checked = !!S.set.countOverdue; byId('optOD').checked = !!S.set.useOD;
   const ready = S.got.has('set') && !!S.db && can('settings');
   byId('optOverdue').disabled = !ready; byId('optOD').disabled = !ready;
@@ -872,6 +887,15 @@ const newId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).s
 const cloudDoc = r => { const d = {...r}; delete d.id; const text = JSON.stringify(d); if (text.length > 190000) throw Object.assign(new Error('This record is too large to save.'), {human: true}); return {d: text, u: Date.now(), by: DEVICE, t: FB.firestore.FieldValue.serverTimestamp()}; };
 function setBusy(d) { pendingN = Math.max(0, pendingN + d); const b = byId('busy'); b.hidden = !pendingN; b.textContent = navigator.onLine ? 'Saving…' : 'Offline: will upload later'; syncStatus(); }
 function cloudWrite(p) { setBusy(1); p.then(() => { lastSync = Date.now(); }, e => toast(errMsg(e), true)).finally(() => setBusy(-1)); }
+/* several records in one save, all or nothing (400 at a time): [collection, id, record or null to delete] */
+function writeOps(ops) {
+  if (!S.db) throw new Error('offline');
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = fs.batch();
+    ops.slice(i, i + 400).forEach(([c, id, r]) => { const ref = CF().doc(docKey(c, id)); if (r) b.set(ref, cloudDoc(r)); else b.delete(ref); });
+    cloudWrite(b.commit());
+  }
+}
 const DB = {
   collection: col => ({doc: id => { const did = id || newId(), ref = () => CF().doc(docKey(col, did)); return {id: did,
     set: async data => { cloudWrite(ref().set(cloudDoc(JSON.parse(JSON.stringify(data))))); },
@@ -959,8 +983,8 @@ function closeDlg() { if (dlg.open) dlg.close(); U.dlg = null; }
 /* which section an action changes, so it can be checked against this user's access */
 function allowed(key) {
   const [k, mode] = String(key).split(':');
-  if (k === 'menu' || k === 'lock') return true;
-  if (k === 'cust') return mode === 'list' || can('cust');   // the administrator and users who can edit everything
+  if (k === 'menu' || k === 'lock' || k === 'system') return true;
+  if (SYS[k]) return mode === 'list' || can(k);   // the administrator and users who can edit everything
   if (k === 'backup' || k === 'users' || k === 'user') return isAdmin();
   const c = k === 'pick' ? mode : k === 'loan' ? 'loans' : k;
   return SECTIONS.some(([s]) => s === c) ? can(c) : false;
@@ -1162,7 +1186,8 @@ async function undoAdds(gone) {
   return missed.length ? `Check the balance of ${missed.join(' and ')}: it was not changed back, because ${can('bank') ? 'it has been updated since' : 'you cannot edit bank balances'}.` : 'The bank balance was changed back.';
 }
 /* ---------- customers: categories, credit periods and duplicate invoices ----------
-   Agreed terms are records {name, note, terms: [{cat, days}]} in the "cust" collection (never in this public file).
+   Agreed terms are records {name, note, terms: [{cat, days}]} in the "cust" collection (never in this public file),
+   suppliers are {name, days, note} in "sup" and categories {name, days} in "cats".
    Every saved invoice also counts: a customer without agreed terms gets the category and credit days of the last invoice. */
 const tidy = s => String(s ?? '').replace(/\\+(?=['"])/g, '').replace(/\s+/g, ' ').trim();
 const ckey = s => tidy(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
@@ -1176,7 +1201,8 @@ const custFor = party => { const k = nkey(party); return k ? S.cust.find(c => nk
 const invsOf = (party, skip) => { const k = nkey(party); return k ? S.rec.filter(x => x.id !== skip && nkey(x.party) === k).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))) : []; };
 const uniqBy = (L, f) => { const m = new Map(); for (const x of L) { const k = f(x); if (k && !m.has(k)) m.set(k, x); } return [...m.values()]; };
 const custCats = (party, skip) => uniqBy([...(custFor(party)?.terms || []).map(t => t.cat), ...invsOf(party, skip).map(x => x.cat)].filter(Boolean), ckey);
-const allCats = () => uniqBy([...S.cust.flatMap(c => (c.terms || []).map(t => t.cat)), ...S.rec.map(x => x.cat)].filter(Boolean), ckey).sort((a, b) => a.localeCompare(b));
+const catFor = cat => { const k = ckey(cat); return k ? S.cats.find(c => ckey(c.name) === k) || null : null; };
+const allCats = () => uniqBy([...S.cats.map(c => c.name), ...S.cust.flatMap(c => (c.terms || []).map(t => t.cat)), ...S.rec.map(x => x.cat)].filter(Boolean), ckey).sort((a, b) => a.localeCompare(b));
 const custNames = () => uniqBy([...S.cust.map(c => c.name), ...S.rec.map(x => tidy(x.party))].filter(Boolean), nkey).sort((a, b) => a.localeCompare(b));
 const daysCr = n => n === 0 ? 'No credit, due on the invoice date' : plural(n, 'day') + ' credit';
 /* how many credit days this customer gets for this category, and where that comes from */
@@ -1185,7 +1211,8 @@ function creditFor(party, cat, skip) {
   const c = custFor(party), T = c?.terms || [], ck = ckey(cat), known = T.filter(hasDays), note = c?.note || '';
   const hit = ck ? T.find(t => ckey(t.cat) === ck) || T.find(t => !ckey(t.cat)) : T.length === 1 ? T[0] : null;
   if (hasDays(hit)) return {days: num(hit.days), why: 'agreed', note};
-  if (!ck && T.length > 1) return {ask: known, note};
+  if (!ck && T.length > 1) return {ask: T.map(t => hasDays(t) ? t : {cat: t.cat, days: catFor(t.cat)?.days}).filter(hasDays), note};
+  const usual = catFor(ck ? cat : hit?.cat); if (hasDays(usual)) return {days: num(usual.days), why: 'cat', note};
   if (!hit && known.length && known.every(t => num(t.days) === num(known[0].days))) return {days: num(known[0].days), why: 'agreed', note};
   const L = invsOf(party, skip).filter(x => isDate(x.date) && isDate(x.due) && x.due >= x.date);
   const last = ck ? L.find(x => ckey(x.cat) === ck) || L.find(x => !ckey(x.cat)) : L[0];
@@ -1194,6 +1221,10 @@ function creditFor(party, cat, skip) {
   if (peers.length > 1 && peers.every(t => num(t.days) === num(peers[0].days))) return {days: num(peers[0].days), why: 'group', note};
   return {note};
 }
+const supFor = party => { const k = nkey(party); return k ? S.sup.find(c => nkey(c.name) === k) || null : null; };
+const billsOf = party => { const k = nkey(party); return k ? S.pay.filter(x => nkey(x.party) === k) : []; };
+/* a bill's due date is filled in only from credit days saved for the supplier */
+const supCredit = party => { if (!nkey(party)) return null; const c = supFor(party); return {...(hasDays(c) ? {days: num(c.days), why: 'agreed'} : {}), note: c?.note || ''}; };
 /* an invoice or bill that is already saved: block = the same document, otherwise it only looks alike */
 function findDup(k, d, skip) {
   const R = k === 'rec', n = noKey(d.no), p = nkey(d.party), amt = r2(num(d.amount)); let alike = null;
@@ -1211,45 +1242,96 @@ function dupText(k, q) {
     : q.block ? `Already saved: ${x.no ? w + ' ' + x.no : (k === 'rec' ? 'an ' : 'a ') + w + ' without a number'} (${det}). The same ${w} can't be saved twice. If this is a different one, enter its number.`
     : `Check: ${w} ${x.no} has the same ${k === 'rec' ? 'customer' : 'supplier'}, date and amount. Save only if this is a different ${w}.`;
 }
-function openCusts() {
-  U.dlg = {key: 'cust:list'};
-  const ed = can('cust'), L = custNames().map(n => ({n, c: custFor(n)}));
-  dlg.innerHTML = `<div class="dw">${dhead('Customers and credit periods')}<div class="fbody">
-    <p class="mut" style="margin-top:0">The due date of a new invoice is filled in from this list. Customers you type on an invoice are added by themselves, with the credit days of their last invoice.</p>
-    ${L.length ? `<ul class="custl">${L.map(({n, c}) => { const last = c ? null : invsOf(n)[0], cr = c ? null : creditFor(n, last?.cat);
-      const lines = c ? (c.terms || []).map(t => `${t.cat || 'All categories'}: ${hasDays(t) ? (num(t.days) === 0 ? 'no credit (0 days)' : plural(num(t.days), 'day')) : 'no credit period yet'}`) : [`${last?.cat ? last.cat + ': ' : ''}${hasDays(cr) ? plural(cr.days, 'day') + ', from the last invoice' : 'no credit period yet'}`];
-      return `<li><div><b>${esc(n)}</b>${lines.map(t => `<small>${esc(t)}</small>`).join('')}${c?.note ? `<small class="nt">${esc(c.note)}</small>` : ''}</div>${ed ? `<button class="btn sm" type="button" data-open="${c ? 'cust:edit:' + esc(c.id) : 'cust:from:' + esc(last.id)}">Edit</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="empty">No customers yet.</p>'}
-    </div>${ed ? '<footer><span class="sp"></span><button class="btn primary" type="button" data-open="cust:new">+ Add customer</button></footer>' : ''}</div>`;
-  showDlg();
+/* ---------- System Management: customers, suppliers and categories ----------
+   Names typed on invoices and bills are listed too, so each list is complete before anything is added here.
+   A new name is also written to the saved invoices, bills and customers that use it, all in one save. */
+const SYS = {
+  cust: {tab: 'Customers', one: 'customer', ph: 'Customer, category or note', form: fCust, hint: 'The due date of a new invoice is filled in from these credit days. A customer you type on an invoice is added here by itself.',
+    rows: () => custNames().map(n => { const c = custFor(n), L = invsOf(n), last = c ? null : L[0], cr = last ? creditFor(n, last.cat) : null;
+      return {n, note: c?.note, used: L.length ? plural(L.length, 'invoice') : '', key: c ? 'cust:edit:' + c.id : 'cust:from:' + last.id,
+        info: c ? (c.terms?.length ? c.terms.map(termTxt) : ['No credit days yet']) : [(last.cat ? last.cat + ': ' : '') + (hasDays(cr) ? plural(cr.days, 'day') + (cr.why === 'last' ? ', from the last invoice' : '') : 'no credit days yet')]}; })},
+  sup: {tab: 'Suppliers', one: 'supplier', ph: 'Supplier or note', form: fSup, hint: 'If a supplier has credit days, the due date of a new bill is filled in from them. A supplier you type on a bill is added here by itself.',
+    rows: () => partyNames('pay').map(n => { const c = supFor(n), L = billsOf(n);
+      return {n, note: c?.note, used: L.length ? plural(L.length, 'bill') : '', key: c ? 'sup:edit:' + c.id : 'sup:from:' + L[0].id, info: [hasDays(c) ? daysCr(num(c.days)) : 'No credit days yet']}; })},
+  cats: {tab: 'Categories', one: 'category', ph: 'Category', form: fCat, hint: 'Categories are chosen on sales invoices and on customers. A category you type there is added here by itself.',
+    rows: () => allCats().map(n => { const c = catFor(n), u = catUse(n);
+      return {n, used: u.rec.length ? plural(u.rec.length, 'invoice') : '', key: c ? 'cats:edit:' + c.id : 'cats:from:' + encodeURIComponent(n), info: [u.cust.length ? plural(u.cust.length, 'customer') : 'No customers yet', hasDays(c) ? 'Usually ' + (num(c.days) === 0 ? 'no credit' : plural(num(c.days), 'day') + ' credit') : ''].filter(Boolean)}; })}
+};
+const termTxt = t => { const u = hasDays(t) ? t : catFor(t.cat); return `${t.cat || 'All categories'}: ${hasDays(u) ? (num(u.days) === 0 ? 'no credit (0 days)' : plural(num(u.days), 'day')) + (u === t ? '' : ', usual for the category') : 'no credit days yet'}`; };
+const catUse = cat => { const k = ckey(cat); return {cust: k ? S.cust.filter(c => (c.terms || []).some(t => ckey(t.cat) === k)) : [], rec: k ? S.rec.filter(x => ckey(x.cat) === k) : []}; };
+function showSys(t) { if (U.sysT !== t) { U.sysT = t; U.sysQ = byId('sysQ').value = ''; } persist(); rSys(); }
+function rSys() {
+  if (!SYS[U.sysT]) U.sysT = 'cust';
+  const T = SYS[U.sysT], ed = can(U.sysT), q = U.sysQ.trim().toLowerCase(), all = T.rows(), L = all.filter(r => !q || [r.n, r.note, ...r.info].join(' ').toLowerCase().includes(q));
+  byId('sysIntro').textContent = (ed ? 'Create and edit the' : 'The') + ' customers, suppliers and categories used on your invoices and bills.';
+  byId('sysSeg').innerHTML = Object.entries(SYS).map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${k === U.sysT}">${t.tab}<span>${k === U.sysT ? all.length : t.rows().length}</span></button>`).join('');
+  const add = byId('sysAdd'); add.hidden = !ed; add.dataset.open = U.sysT + ':new'; add.textContent = '+ Add ' + T.one;
+  byId('sysQ').placeholder = T.ph; byId('sysHint').textContent = T.hint;
+  byId('sysList').innerHTML = L.length ? L.map(r => `<div class="urow"><div><b>${esc(r.n)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}</div><div class="uacc">${r.info.map(i => `<span>${esc(i)}</span>`).join('')}</div><div class="uuse mut">${esc(r.used)}</div><div class="rowacts">${ed ? `<button class="btn" type="button" data-open="${esc(r.key)}" aria-label="Edit ${esc(r.n)}">Edit</button>` : ''}</div></div>`).join('')
+    : `<p class="empty">${all.length ? 'Nothing matches your search.' : `No ${T.tab.toLowerCase()} yet.${ed ? ` Press “+ Add ${T.one}” to add one.` : ''}`}</p>`;
 }
+const badDays = d => d !== '' && !/^\d{1,3}$/.test(d) ? 'Credit days must be a whole number from 0 to 999.' : '';
+/* a name must be new, unless it is this record's own name */
+const badName = (names, key, name, was) => { if (!key(name)) return 'Enter a name with letters or numbers.'; const o = names.find(n => key(n) === key(name)); return o && key(o) !== key(was) ? `${o} is already on the list. Press Edit next to it instead.` : ''; };
+const renamed = (k, was, name) => S[k].filter(x => nkey(x.party) === nkey(was) && x.party !== name).map(x => [k, x.id, {...x, party: name}]);
+const alsoTxt = (n, w) => n ? ` ${plural(n, w)} updated.` : '';
+/* what the form says about a name that is in use: renaming reaches the saved records, and it cannot be deleted */
+const useNote = (who, txt) => txt ? `<p class="note">This ${who} has ${txt}. A new name is changed there too. It can't be deleted while it is in use.</p>` : '';
 function fCust(mode, id, key) {
   const c = mode === 'edit' ? find('cust', id) : null; if (mode === 'edit' && !c) return toast('That customer no longer exists.', true);
-  const inv = mode === 'from' ? find('rec', id) : null, cr = inv ? creditFor(inv.party, inv.cat) : null;
+  const inv = mode === 'from' ? find('rec', id) : null; if (mode === 'from' && !inv) return toast('That customer no longer exists.', true);
+  const was = c ? c.name : inv ? inv.party : '', cr = inv ? creditFor(inv.party, inv.cat) : null, n = invsOf(was).length; let also = 0;
   let rows = c ? (c.terms || []).map(t => ({cat: t.cat || '', days: t.days ?? ''})) : inv ? [{cat: inv.cat || '', days: hasDays(cr) ? cr.days : ''}] : [];
   if (!rows.length) rows = [{cat: '', days: ''}];
   const draw = () => { byId('ctRows').innerHTML = rows.map((r, i) => `<div class="ctr"><label for="ct-c${i}"><span>Category</span><input id="ct-c${i}" data-ct="cat:${i}" list="dl-cat" autocomplete="off" value="${esc(r.cat)}"></label>
       <label for="ct-d${i}"><span>Credit days</span><input id="ct-d${i}" data-ct="days:${i}" type="number" inputmode="numeric" min="0" step="1" value="${esc(r.days)}"></label>
       <button type="button" class="btn danger sm" data-ctrm="${i}" aria-label="Remove this category">Remove</button></div>`).join(''); };
-  openForm({key, title: c ? 'Edit customer' : 'Add customer', values: c || (inv ? {name: tidy(inv.party)} : {}),
+  openForm({key, title: c || inv ? 'Edit customer' : 'Add customer', values: c || (inv ? {name: tidy(inv.party)} : {}),
     fields: [{id: 'name', label: 'Customer', req: 1, wide: 1}, {id: 'note', label: 'Payment terms or note', wide: 1, ph: 'For example: cheque on delivery'}],
-    extra: '<div class="sub"><h3>Categories and credit days</h3><div id="ctRows"></div><button type="button" class="lnk" id="ctAdd">+ Add another category</button><p class="note">Leave the days empty if none are agreed; 0 means due on the invoice date. Changes apply to new invoices. Saved invoices keep their due dates.</p></div>',
+    extra: '<div class="sub"><h3>Categories and credit days</h3><div id="ctRows"></div><button type="button" class="lnk" id="ctAdd">+ Add another category</button><p class="note">Leave the days empty if none are agreed; 0 means due on the invoice date. Changes apply to new invoices. Saved invoices keep their due dates.</p></div>' + useNote('customer', n ? plural(n, 'invoice') : ''),
     onExtra: () => { draw(); const box = byId('ctRows');
       box.addEventListener('input', e => { const t = e.target.dataset?.ct; if (t) { const [f, i] = t.split(':'); rows[i][f] = e.target.value; } });
       box.addEventListener('click', e => { const b = e.target.closest('[data-ctrm]'); if (b) { rows.splice(Number(b.dataset.ctrm), 1); if (!rows.length) rows = [{cat: '', days: ''}]; draw(); } });
       byId('ctAdd').onclick = () => { rows.push({cat: '', days: ''}); draw(); byId('ct-c' + (rows.length - 1)).focus(); }; },
-    check: () => { const o = custFor(val('name')); if (o && o.id !== c?.id) return `${o.name} is already on the list.`;
+    check: () => { const bad = badName(custNames(), nkey, val('name'), was); if (bad) return bad;
       const seen = new Set(); for (const r of rows) { const d = String(r.days).trim(); if (!ckey(r.cat) && d === '') continue;
-        if (d !== '' && !/^\d{1,3}$/.test(d)) return 'Credit days must be a whole number from 0 to 999.';
+        const bd = badDays(d); if (bd) return bd;
         if (seen.has(ckey(r.cat))) return `${tidy(r.cat) || 'An empty category'} is entered twice.`; seen.add(ckey(r.cat)); }
       return ''; },
-    onSave: async () => { const cats = allCats();
-      await put('cust', c?.id, {name: tidy(val('name')), note: val('note'), terms: rows.filter(r => ckey(r.cat) || String(r.days).trim() !== '').map(r => ({cat: cats.find(z => ckey(z) === ckey(r.cat) && !c) || tidy(r.cat), days: String(r.days).trim() === '' ? '' : Number(r.days)}))}); },
-    done: c ? 'Customer saved.' : 'Customer added.',
-    onDelete: c ? () => del('cust', c, 'Customer') : null});
+    onSave: async () => { const cats = allCats(), name = tidy(val('name')), more = inv || (c && tidy(was) !== name) ? renamed('rec', was, name) : []; also = more.length;
+      writeOps([['cust', c?.id || newId(), {name, note: val('note'), terms: rows.filter(r => ckey(r.cat) || String(r.days).trim() !== '').map(r => ({cat: cats.find(z => ckey(z) === ckey(r.cat)) || tidy(r.cat), days: String(r.days).trim() === '' ? '' : Number(r.days)}))}], ...more]); },
+    get done() { return (c || inv ? 'Customer saved.' : 'Customer added.') + alsoTxt(also, 'invoice'); },
+    onDelete: c && !n ? () => del('cust', c, 'Customer') : null});
+}
+function fSup(mode, id, key) {
+  const c = mode === 'edit' ? find('sup', id) : null, bill = mode === 'from' ? find('pay', id) : null; if (mode !== 'new' && !c && !bill) return toast('That supplier no longer exists.', true);
+  const was = c ? c.name : bill ? bill.party : '', n = billsOf(was).length; let also = 0;
+  openForm({key, title: c || bill ? 'Edit supplier' : 'Add supplier', values: c || (bill ? {name: tidy(bill.party)} : {}),
+    fields: [{id: 'name', label: 'Supplier', req: 1, wide: 1}, {id: 'days', label: 'Credit days', type: 'number', hint: 'Fills in the due date of new bills. Leave empty if none are agreed; 0 means due on the bill date.'}, {id: 'note', label: 'Payment terms or note', ph: 'For example: 50% advance'}],
+    extra: useNote('supplier', n ? plural(n, 'bill') : ''),
+    check: () => badName(partyNames('pay'), nkey, val('name'), was) || badDays(val('days')),
+    onSave: async () => { const name = tidy(val('name')), more = bill || (c && tidy(was) !== name) ? renamed('pay', was, name) : []; also = more.length;
+      writeOps([['sup', c?.id || newId(), {name, days: nv('days'), note: val('note')}], ...more]); },
+    get done() { return (c || bill ? 'Supplier saved.' : 'Supplier added.') + alsoTxt(also, 'bill'); },
+    onDelete: c && !n ? () => del('sup', c, 'Supplier') : null});
+}
+function fCat(mode, id, key) {
+  const c = mode === 'edit' ? find('cats', id) : null; if (mode === 'edit' && !c) return toast('That category no longer exists.', true);
+  const was = c ? c.name : mode === 'from' ? decodeURIComponent(id) : '', k = ckey(was), u = catUse(was); let also = '';
+  openForm({key, title: was ? 'Edit category' : 'Add category', values: c || {name: was},
+    fields: [{id: 'name', label: 'Category', req: 1, wide: 1}, {id: 'days', label: 'Usual credit days', type: 'number', wide: 1, hint: 'Optional. Used for a customer who has no credit days of their own for this category.'}],
+    extra: useNote('category', [u.cust.length ? plural(u.cust.length, 'customer') : '', u.rec.length ? plural(u.rec.length, 'invoice') : ''].filter(Boolean).join(' and ')),
+    check: () => badName(allCats(), ckey, val('name'), was) || badDays(val('days')),
+    onSave: async () => { const name = tidy(val('name')), ops = [['cats', c?.id || newId(), {name, days: nv('days')}]];
+      if (was && tidy(was) !== name) { u.cust.forEach(x => ops.push(['cust', x.id, {...x, terms: x.terms.map(t => ckey(t.cat) === k ? {...t, cat: name} : t)}])); u.rec.forEach(x => ops.push(['rec', x.id, {...x, cat: name}]));
+        also = [u.cust.length ? plural(u.cust.length, 'customer') : '', u.rec.length ? plural(u.rec.length, 'invoice') : ''].filter(Boolean).join(' and '); }
+      writeOps(ops); },
+    get done() { return (was ? 'Category saved.' : 'Category added.') + (also ? ` ${also} updated.` : ''); },
+    onDelete: c && !u.cust.length && !u.rec.length ? () => del('cats', c, 'Category') : null});
 }
 /* the suggestion list under a customer or supplier field: type, then click a name or press Enter to confirm it.
    A name that is not in the records gets its own last line, "+ New customer", so Enter never picks a wrong one unseen */
-const partyNames = k => k === 'rec' ? custNames() : uniqBy(S.pay.map(x => tidy(x.party)).filter(Boolean), nkey).sort((a, b) => a.localeCompare(b));
+const partyNames = k => k === 'rec' ? custNames() : uniqBy([...S.sup.map(c => c.name), ...S.pay.map(x => tidy(x.party))].filter(Boolean), nkey).sort((a, b) => a.localeCompare(b));
 const custInfo = n => { const C = custCats(n); if (C.length > 1) return C.length + ' categories'; const cr = creditFor(n, C[0] || ''); return [C[0], hasDays(cr) ? plural(cr.days, 'day') : ''].filter(Boolean).join(' · '); };
 function nameBox(inp, k, next) {
   const R = k === 'rec', who = R ? 'customer' : 'supplier', lab = inp.closest('label'), ul = document.createElement('ul');
@@ -1268,7 +1350,7 @@ function nameBox(inp, k, next) {
     if (qc && !known(q)) L.push({n: q, isNew: true});
     if (!L.length) return shut();
     at = Math.max(0, L.findIndex(x => !x.isNew && qk && nkey(x.n) === qk));
-    ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}">${x.isNew ? `<span>+ New ${who} “${esc(x.n)}”</span>` : `<span>${esc(x.n)}</span>${R ? `<small>${esc(custInfo(x.n))}</small>` : ''}`}</li>`).join('');
+    ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}">${x.isNew ? `<span>+ New ${who} “${esc(x.n)}”</span>` : `<span>${esc(x.n)}</span><small>${esc(R ? custInfo(x.n) : hasDays(supFor(x.n)) ? plural(num(supFor(x.n).days), 'day') : '')}</small>`}</li>`).join('');
     ul.style.top = (inp.offsetTop + inp.offsetHeight + 4) + 'px';
     const was = ul.hidden; ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); ul.scrollTop = 0; mark(); if (was) ul.scrollIntoView({block: 'nearest'}); };
   const pick = i => { const x = L[i]; if (!x) return; busy = true; inp.value = x.n; for (const t of ['input', 'change']) inp.dispatchEvent(new Event(t, {bubbles: true})); busy = false; shut(); hint(); next(); };
@@ -1305,14 +1387,15 @@ function fInv(k, id, key) {
     fel('cat').innerHTML = `<option value="">Choose a category</option>${mine.length ? `<optgroup label="For this customer">${mine.map(opt).join('')}</optgroup>` : ''}${rest.length ? (mine.length ? `<optgroup label="Other categories">${rest.map(opt).join('')}</optgroup>` : rest.map(opt).join('')) : ''}<option value="__new">+ New category</option>`;
     fel('cat').value = [...mine, ...rest].find(c => ckey(c) === ckey(sel)) || ''; showNew(); };
   const showNew = () => { fel('catNew').closest('label').hidden = val('cat') !== '__new'; };
-  const dueFor = () => { const cr = creditFor(val('party'), catVal(), id); return {cr, due: hasDays(cr) && isDate(val('date')) ? addD(val('date'), cr.days) : ''}; };
+  const dueFor = () => { const cr = R ? creditFor(val('party'), catVal(), id) : supCredit(val('party')); return {cr, due: hasDays(cr) && isDate(val('date')) ? addD(val('date'), cr.days) : ''}; };
   const drawDue = fill => { const {cr, due} = dueFor(); if (fill && dueAuto) fel('due').value = due;
     const note = cr?.note ? ' ' + cr.note + (/[.!?]$/.test(cr.note) ? '' : '.') : '', now = val('due');
-    const src = !hasDays(cr) ? '' : cr.why === 'last' ? `${daysCr(cr.days)}, the same as this customer's last invoice${cr.no ? ' (' + cr.no + ')' : ''}.` : cr.why === 'group' ? `${daysCr(cr.days)}, as for other customers in this category.` : `${daysCr(cr.days)}.`;
+    const src = !hasDays(cr) ? '' : cr.why === 'last' ? `${daysCr(cr.days)}, the same as this customer's last invoice${cr.no ? ' (' + cr.no + ')' : ''}.` : cr.why === 'group' ? `${daysCr(cr.days)}, as for other customers in this category.` : cr.why === 'cat' ? `${daysCr(cr.days)}, usual for this category.` : `${daysCr(cr.days)}.`;
     const typing = document.activeElement === fel('party') && !partyNames(k).some(n => nkey(n) === nkey(val('party')));
-    byId('dueHint').innerHTML = !cr || typing ? 'Filled in by itself when you choose the customer. You can change it.'
+    byId('dueHint').innerHTML = !cr || typing ? (R ? 'Filled in by itself when you choose the customer. You can change it.' : 'Filled in by itself if this supplier has credit days in System Management. You can change it.')
       : cr.ask ? `Choose the category to fill this in${cr.ask.length ? ': ' + esc(cr.ask.map(t => `${t.cat} ${plural(num(t.days), 'day')}`).join(', ')) : ''}.${esc(note)}`
       : !src && cr.note ? `No fixed credit days, so enter the due date.${esc(note)}`
+      : !src && !R ? 'No credit days are saved for this supplier, so enter the due date.'
       : !src ? `No credit period for this customer${catVal() ? ' and category' : ''} yet. Enter the due date and it will be suggested next time.`
       : !due || now === due ? esc(src + note)
       : `${esc(src)} That would be ${esc(fd(due))}. <button type="button" class="lnk" id="dueUse">Use ${esc(fds(due))}</button>${esc(note)}`;
@@ -1333,13 +1416,12 @@ function fInv(k, id, key) {
       for (const i of ['date', 'party', 'no', 'amount']) fel(i).addEventListener('input', drawDup);
       fel('party').addEventListener('change', () => { const c = canon(); if (c !== val('party')) { fel('party').value = c; drawDup(); } });
       nameBox(fel('party'), k, () => fel(R && !val('cat') ? 'cat' : 'no').focus());
-      if (!R) return;
       fel('due').closest('label').insertAdjacentHTML('beforeend', '<small id="dueHint"></small>');
-      drawCats(x?.cat || ''); if (x) dueAuto = !!x.due && x.due === dueFor().due;
+      if (R) drawCats(x?.cat || ''); if (x) dueAuto = !!x.due && x.due === dueFor().due;
       fel('date').addEventListener('input', () => drawDue(true));
-      fel('party').addEventListener('input', () => { onParty(); drawDue(true); }); fel('party').addEventListener('blur', () => drawDue());
-      fel('cat').addEventListener('change', () => { catBy = !!val('cat'); showNew(); if (val('cat') === '__new') fel('catNew').focus(); drawDue(true); });
-      fel('catNew').addEventListener('input', () => drawDue(true));
+      fel('party').addEventListener('input', () => { if (R) onParty(); drawDue(true); }); fel('party').addEventListener('blur', () => drawDue());
+      if (R) { fel('cat').addEventListener('change', () => { catBy = !!val('cat'); showNew(); if (val('cat') === '__new') fel('catNew').focus(); drawDue(true); });
+        fel('catNew').addEventListener('input', () => drawDue(true)); }
       fel('due').addEventListener('input', () => { dueAuto = !val('due'); drawDue(); });
       drawDue(); },
     check: () => { if (!S.got.has(k)) return 'Your records are still loading. Try again in a moment.';
@@ -1469,7 +1551,7 @@ const BK = (() => {
     o.onerror = () => rej(o.error);
     o.onsuccess = () => { const tx = o.result.transaction('kv', mode), r = fn(tx.objectStore('kv')); tx.oncomplete = () => { o.result.close(); res(r?.result); }; tx.onerror = () => rej(tx.error); };
   });
-  const records = () => ({bank: S.bank, rec: S.rec, pay: S.pay, stl: S.stl, loans: S.loans, cust: S.cust, settings: S.set.id ? [S.set] : []});
+  const records = () => ({bank: S.bank, rec: S.rec, pay: S.pay, stl: S.stl, loans: S.loans, cust: S.cust, sup: S.sup, cats: S.cats, settings: S.set.id ? [S.set] : []});
   const fileText = () => JSON.stringify({app: 'cyrox-cashflow', version: 1, saved: new Date().toISOString(), data: records()}, null, 1);
   const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
   const ready = () => !!S.db && S.got.size >= 6 && isAdmin();
@@ -1554,7 +1636,7 @@ async function onRestoreFile(e) {
   let obj; try { obj = JSON.parse(await f.text()); } catch { box.innerHTML = '<p class="err">That file is not a backup file.</p>'; return; }
   if (obj?.app !== 'cyrox-cashflow' || !obj.data) { box.innerHTML = '<p class="err">That file is not a cash flow backup.</p>'; return; }
   restoreFile = obj; const n = c => (Array.isArray(obj.data[c]) ? obj.data[c].length : 0);
-  box.innerHTML = `<p>The file from ${esc(fd(String(obj.saved || '').slice(0, 10)) || 'an unknown date')} holds ${n('bank')} bank accounts, ${n('rec')} invoices, ${n('pay')} bills, ${n('stl')} STLs, ${n('loans')} loans and ${n('cust')} customers with credit periods.</p>
+  box.innerHTML = `<p>The file from ${esc(fd(String(obj.saved || '').slice(0, 10)) || 'an unknown date')} holds ${plural(n('bank'), 'bank account')}, ${plural(n('rec'), 'invoice')}, ${plural(n('pay'), 'bill')}, ${plural(n('stl'), 'STL')} and ${plural(n('loans'), 'loan')}. From System Management: ${plural(n('cust'), 'customer')}, ${plural(n('sup'), 'supplier')} and ${n('cats')} ${n('cats') === 1 ? 'category' : 'categories'}.</p>
     <p class="mut"><b>Add to my records</b> keeps everything you have and adds what is only in the file. <b>Replace my records</b> makes your records exactly the file, on every device.</p>
     <div class="bkrow"><button class="btn primary" type="button" data-act="bk:add">Add to my records</button><button class="btn danger" type="button" data-act="bk:replace" id="rsReplace">Replace my records</button></div>`;
 }
@@ -1567,11 +1649,7 @@ function restore(mode) {
     for (const r of theirs) if (mode === 'replace' || !have.has(String(r.id))) ops.push([c, String(r.id), r]);
     if (mode === 'replace') { const keep = new Set(theirs.map(r => String(r.id))); for (const id of have) if (!keep.has(id)) ops.push([c, id, null]); }
   }
-  for (let i = 0; i < ops.length; i += 400) {
-    const b = fs.batch();
-    ops.slice(i, i + 400).forEach(([c, id, r]) => { const ref = CF().doc(docKey(c, id)); if (r) b.set(ref, cloudDoc(r)); else b.delete(ref); });
-    cloudWrite(b.commit());
-  }
+  writeOps(ops);
   restoreFile = null; closeDlg();
   toast(ops.length ? `Restored: ${ops.length} record${ops.length === 1 ? '' : 's'} ${mode === 'replace' ? 'changed' : 'added'}.` : 'Nothing to add: you already have every record in that file.');
 }
@@ -1612,7 +1690,8 @@ function openKey(key, vals) {
   else if (k === 'users') { closeDlg(); route('users'); }
   else if (k === 'user') fUser(mode === 'edit' ? key.slice('user:edit:'.length) : null, key);
   else if (k === 'pick') openPick(mode);
-  else if (k === 'cust') mode === 'list' ? openCusts() : fCust(mode, id, key);
+  else if (k === 'system') { closeDlg(); route('system'); }
+  else if (SYS[k]) { if (mode === 'list') { closeDlg(); showSys(k); route('system'); } else SYS[k].form(mode, id, key); }
   else if (k === 'bank') mode === 'all' ? fBankAll(key) : mode === 'upd' ? fBankUpd(id, key) : fBank(mode === 'edit' ? id : null, key);
   else if (k === 'rec' || k === 'pay') mode === 'recv' ? fRecv(k, id, key) : fInv(k, mode === 'edit' ? id : null, key);
   else if (k === 'stl') mode === 'repay' ? fRepay(id, key) : fSTL(mode === 'edit' ? id : null, key);
@@ -1761,7 +1840,7 @@ function route(h) {
 function start(saved) {
   let ls = {}; try { ls = JSON.parse(localStorage.getItem('cyrox-cf-ui') || '{}') || {}; } catch {}
   const src = saved && Object.keys(saved).length ? saved : ls;
-  for (const k of ['view', 'reqAmt', 'reqDate', 'recQ', 'recF', 'payQ', 'payF', 'cfP', 'cfFrom', 'cfN']) if (typeof src[k] === 'string') U[k] = src[k];
+  for (const k of ['view', 'reqAmt', 'reqDate', 'recQ', 'recF', 'payQ', 'payF', 'cfP', 'cfFrom', 'cfN', 'sysT']) if (typeof src[k] === 'string') U[k] = src[k];
   if (!NOPT[U.cfP]) U.cfP = 'week';
   for (const k of ['recF', 'payF']) if (U[k] === 'due') U[k] = 'open';
   if (saved?.dlg?.key) pendingDlg = saved.dlg;
@@ -1776,6 +1855,8 @@ function start(saved) {
   on('optOD', 'change', e => saveSet('useOD', e.target.checked));
   for (const k of ['rec', 'pay']) on(k + 'Q', 'input', e => { U[k + 'Q'] = e.target.value; persist(); if (M) rLedger(k); });
   on('cfSeg', 'click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; U.cfP = b.dataset.p; U.cfFrom = ''; U.cfN = ''; persist(); if (M) rCF(); });
+  on('sysSeg', 'click', e => { const b = e.target.closest('button[data-s]'); if (b) showSys(b.dataset.s); });
+  on('sysQ', 'input', e => { U.sysQ = e.target.value; rSys(); });
   on('cfFrom', 'change', e => { U.cfFrom = e.target.value; persist(); if (M) rCF(); });
   on('cfN', 'change', e => { U.cfN = e.target.value; persist(); if (M) rCF(); });
   document.addEventListener('click', e => {

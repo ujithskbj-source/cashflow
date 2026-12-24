@@ -19,7 +19,7 @@ service cloud.firestore {
         && request.resource.data.d is string && request.resource.data.d.size() < 200000
         && request.resource.data.u is int;
     }
-    // Cyrox cash flow: the company's records. The administrator (ujithskbj@gmail.com) can do everything and decides,
+    // Cyrox cash flow: the company's records. The administrator (the account id below) can do everything and decides,
     // in members/{email}, who else can see the records and which sections they may change.
     match /companies/{co} {
       function isAdmin() { return request.auth != null && request.auth.uid == '8mmPFyVxfVYZLimYcIttLv1JQ0C3'; }
