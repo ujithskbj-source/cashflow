@@ -297,6 +297,12 @@ dialog footer .sp{flex:1}
 .mvsum{margin:8px 0 0;font-weight:600;font-size:14px}
 .mvh{background:var(--zone);padding:10px 12px;border-radius:8px;margin:0 0 4px}
 .alb{display:flex;gap:8px;flex-wrap:wrap}
+.sugw{position:relative}
+.sug{position:absolute;left:0;right:0;z-index:5;margin:0;padding:4px;list-style:none;max-height:236px;overflow:auto;background:var(--bg);border:1px solid var(--brand);border-radius:8px;box-shadow:0 8px 24px #00000033;font-weight:400}
+.sug[hidden],#partyHint:empty{display:none}
+.sug li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:6px;font-size:15px;cursor:pointer}
+.sug li span{min-width:0;overflow-wrap:anywhere}.sug li small{flex:0 1 auto;text-align:right}
+.sug li:hover{background:var(--zone)}.sug li[aria-selected=true]{background:var(--zone2);font-weight:600}
 .custl{list-style:none;margin:0;padding:0}
 .custl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .custl small{display:block;font-size:14px;color:var(--mut)}.custl .nt{color:var(--ink)}
@@ -504,7 +510,7 @@ dialog footer .sp{flex:1}
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <div id="toast" role="status" hidden></div>
-<datalist id="dl-rec"></datalist><datalist id="dl-pay"></datalist><datalist id="dl-cat"></datalist>
+<datalist id="dl-cat"></datalist>
 
 <script>
 {
@@ -843,8 +849,7 @@ function rCF() {
     `<tr class="tot"><td class="pc">Total</td><td class="r">${dash(T('arB'))}</td><td class="r">${dash(T('arR'))}</td><td class="r">${dash(T('apB'))}</td><td class="r">${dash(T('apP'))}</td><td class="r">${dash(T('net'))}</td><td class="r sep">${dash(T('ei'))}</td><td class="r">${dash(T('eo'))}</td><td class="r">${dash(T('ed'))}</td><td class="r">${dash(T('en'))}</td><td></td></tr></tbody>`;
 }
 function rLists() {
-  const fill = (id, L) => { byId(id).innerHTML = L.map(p => `<option value="${esc(p)}"></option>`).join(''); };
-  fill('dl-rec', custNames()); fill('dl-cat', allCats()); fill('dl-pay', [...new Set(M.pay.map(x => x.party).filter(Boolean))].sort());
+  byId('dl-cat').innerHTML = allCats().map(c => `<option value="${esc(c)}"></option>`).join('');
 }
 
 /* ---------- saving ---------- */
@@ -1242,6 +1247,42 @@ function fCust(mode, id, key) {
     done: c ? 'Customer saved.' : 'Customer added.',
     onDelete: c ? () => del('cust', c, 'Customer') : null});
 }
+/* the suggestion list under a customer or supplier field: type, then click a name or press Enter to confirm it.
+   A name that is not in the records gets its own last line, "+ New customer", so Enter never picks a wrong one unseen */
+const partyNames = k => k === 'rec' ? custNames() : uniqBy(S.pay.map(x => tidy(x.party)).filter(Boolean), nkey).sort((a, b) => a.localeCompare(b));
+const custInfo = n => { const C = custCats(n); if (C.length > 1) return C.length + ' categories'; const cr = creditFor(n, C[0] || ''); return [C[0], hasDays(cr) ? plural(cr.days, 'day') : ''].filter(Boolean).join(' · '); };
+function nameBox(inp, k, next) {
+  const R = k === 'rec', who = R ? 'customer' : 'supplier', lab = inp.closest('label'), ul = document.createElement('ul');
+  let L = [], at = 0, busy = false;
+  ul.className = 'sug'; ul.id = inp.id + '-list'; ul.hidden = true; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', R ? 'Customers' : 'Suppliers');
+  lab.classList.add('sugw'); lab.insertAdjacentHTML('beforeend', '<small id="partyHint" role="status"></small>'); lab.append(ul);
+  for (const [a, v] of [['role', 'combobox'], ['aria-autocomplete', 'list'], ['aria-expanded', 'false'], ['aria-controls', ul.id], ['aria-label', R ? 'Customer' : 'Supplier']]) inp.setAttribute(a, v);
+  const known = v => partyNames(k).some(n => nkey(n) === nkey(v));
+  const hint = () => { byId('partyHint').textContent = ckey(inp.value) && !known(inp.value) ? `New ${who}: saved with this ${R ? 'invoice' : 'bill'}.` : ''; };
+  const shut = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+  const mark = () => { [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', i === at)); const li = ul.children[at]; if (li) { inp.setAttribute('aria-activedescendant', li.id); if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop; else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight; } };
+  const open = () => {
+    const q = tidy(inp.value), ql = q.toLowerCase(), qk = nkey(q), qc = ckey(q);
+    const rank = n => { if (!q) return 0; const l = n.toLowerCase(); return l.startsWith(ql) || (qk && nkey(n).startsWith(qk)) ? 0 : l.split(/[^\p{L}\p{M}\p{N}]+/u).some(w => w.startsWith(ql)) ? 1 : qc.length > 2 && ckey(n).includes(qc) ? 2 : 9; };
+    L = partyNames(k).map(n => ({n, r: rank(n)})).filter(x => x.r < 9).sort((a, b) => a.r - b.r);
+    if (qc && !known(q)) L.push({n: q, isNew: true});
+    if (!L.length) return shut();
+    at = Math.max(0, L.findIndex(x => !x.isNew && qk && nkey(x.n) === qk));
+    ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}">${x.isNew ? `<span>+ New ${who} “${esc(x.n)}”</span>` : `<span>${esc(x.n)}</span>${R ? `<small>${esc(custInfo(x.n))}</small>` : ''}`}</li>`).join('');
+    ul.style.top = (inp.offsetTop + inp.offsetHeight + 4) + 'px';
+    const was = ul.hidden; ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); ul.scrollTop = 0; mark(); if (was) ul.scrollIntoView({block: 'nearest'}); };
+  const pick = i => { const x = L[i]; if (!x) return; busy = true; inp.value = x.n; for (const t of ['input', 'change']) inp.dispatchEvent(new Event(t, {bubbles: true})); busy = false; shut(); hint(); next(); };
+  inp.addEventListener('input', () => { if (busy) return; byId('partyHint').textContent = ''; open(); });
+  inp.addEventListener('click', () => { if (ul.hidden) open(); });
+  inp.addEventListener('blur', () => { shut(); hint(); });
+  inp.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) return open(); at = (at + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length; mark(); }
+    else if (e.key === 'Enter' && !ul.hidden) { e.preventDefault(); pick(at); }
+    else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); e.stopPropagation(); shut(); } });
+  ul.addEventListener('mousedown', e => e.preventDefault());
+  ul.addEventListener('click', e => { e.preventDefault(); const li = e.target.closest('li'); if (li) pick(Number(li.dataset.i)); });
+}
 function fInv(k, id, key) {
   const R = k === 'rec', x = id ? find(k, id) : null; if (id && !x) return toast('That record no longer exists.', true);
   let pays = x && Array.isArray(x.payments) ? x.payments.map(p => ({...p})) : [], msg = '';
@@ -1268,7 +1309,8 @@ function fInv(k, id, key) {
   const drawDue = fill => { const {cr, due} = dueFor(); if (fill && dueAuto) fel('due').value = due;
     const note = cr?.note ? ' ' + cr.note + (/[.!?]$/.test(cr.note) ? '' : '.') : '', now = val('due');
     const src = !hasDays(cr) ? '' : cr.why === 'last' ? `${daysCr(cr.days)}, the same as this customer's last invoice${cr.no ? ' (' + cr.no + ')' : ''}.` : cr.why === 'group' ? `${daysCr(cr.days)}, as for other customers in this category.` : `${daysCr(cr.days)}.`;
-    byId('dueHint').innerHTML = !cr ? 'Filled in by itself when you choose the customer. You can change it.'
+    const typing = document.activeElement === fel('party') && !partyNames(k).some(n => nkey(n) === nkey(val('party')));
+    byId('dueHint').innerHTML = !cr || typing ? 'Filled in by itself when you choose the customer. You can change it.'
       : cr.ask ? `Choose the category to fill this in${cr.ask.length ? ': ' + esc(cr.ask.map(t => `${t.cat} ${plural(num(t.days), 'day')}`).join(', ')) : ''}.${esc(note)}`
       : !src && cr.note ? `No fixed credit days, so enter the due date.${esc(note)}`
       : !src ? `No credit period for this customer${catVal() ? ' and category' : ''} yet. Enter the due date and it will be suggested next time.`
@@ -1278,10 +1320,10 @@ function fInv(k, id, key) {
   const onParty = () => { const C = custCats(val('party'), id), cur = catVal(); let s = cur;
     if (C.length) { if (!C.some(c => ckey(c) === ckey(cur))) { s = C.length === 1 ? C[0] : ''; catBy = false; } } else if (!catBy) s = '';
     if (val('cat') === '__new' && s === cur) return showNew(); drawCats(s); };
-  const canon = () => { const v = tidy(val('party')); return x ? v : (R ? custNames() : S.pay.map(b => tidy(b.party))).find(n => nkey(n) === nkey(v)) || v; };
+  const canon = () => { const v = tidy(val('party')); return x ? v : partyNames(k).find(n => nkey(n) === nkey(v)) || v; };
 
   openForm({key, title: x ? (R ? 'Edit invoice' : 'Edit bill') : (R ? 'New sales invoice' : 'New supplier bill'), values: x || {date: today()},
-    fields: [{id: 'date', label: R ? 'Invoice date' : 'Bill date', type: 'date', req: 1}, {id: 'party', label: R ? 'Customer' : 'Supplier', req: 1, list: R ? 'dl-rec' : 'dl-pay'},
+    fields: [{id: 'date', label: R ? 'Invoice date' : 'Bill date', type: 'date', req: 1}, {id: 'party', label: R ? 'Customer' : 'Supplier', req: 1, ph: 'Type a name to search'},
       ...(R ? [{id: 'cat', label: 'Category', type: 'select', opts: []}, {id: 'catNew', label: 'New category', ph: 'Type the category name'}] : []),
       {id: 'no', label: R ? 'Invoice no.' : 'Bill no.'}, {id: 'amount', label: 'Amount (LKR)', type: 'number', req: 1},
       {id: 'due', label: 'Due date', type: 'date', req: 1}, {id: 'expected', label: R ? 'Expected payment date' : 'Planned payment date', type: 'date', hint: R ? 'Optional: cheque date or the date promised' : 'Optional: the date you plan to pay'},
@@ -1290,11 +1332,12 @@ function fInv(k, id, key) {
       fel('no').closest('label').insertAdjacentHTML('beforeend', '<small id="dupHint" role="status"></small>');
       for (const i of ['date', 'party', 'no', 'amount']) fel(i).addEventListener('input', drawDup);
       fel('party').addEventListener('change', () => { const c = canon(); if (c !== val('party')) { fel('party').value = c; drawDup(); } });
+      nameBox(fel('party'), k, () => fel(R && !val('cat') ? 'cat' : 'no').focus());
       if (!R) return;
       fel('due').closest('label').insertAdjacentHTML('beforeend', '<small id="dueHint"></small>');
       drawCats(x?.cat || ''); if (x) dueAuto = !!x.due && x.due === dueFor().due;
       fel('date').addEventListener('input', () => drawDue(true));
-      fel('party').addEventListener('input', () => { onParty(); drawDue(true); });
+      fel('party').addEventListener('input', () => { onParty(); drawDue(true); }); fel('party').addEventListener('blur', () => drawDue());
       fel('cat').addEventListener('change', () => { catBy = !!val('cat'); showNew(); if (val('cat') === '__new') fel('catNew').focus(); drawDue(true); });
       fel('catNew').addEventListener('input', () => drawDue(true));
       fel('due').addEventListener('input', () => { dueAuto = !val('due'); drawDue(); });

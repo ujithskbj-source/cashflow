@@ -24,6 +24,7 @@ The cash flow management system for Cyrox Natural Extract (Pvt) Ltd. It tracks m
 - Their sign-in also opens Cashbook, but they only ever see their own (empty) Cashbook, never yours.
 
 ## Customers, categories and due dates
+- **Customer:** start typing and saved names appear below. Click a name, or use the arrow keys and press Enter, to confirm it. A name that is not saved yet has its own line, **+ New customer**. The supplier field on a bill works the same way.
 - **Category** comes after the customer on a sales invoice. Choose one from the list, or **+ New category** to type a new one. It is saved with the invoice, shown in the list, searchable, and in the CSV export.
 - **Due date** fills in by itself from the invoice date, the customer and the category. You can always change it, and your date is kept. The note under the field says where the days came from.
 - The days come from, in this order: the credit period agreed for the customer and category, then the customer's last invoice, then other customers in the same category if they all have the same days.
