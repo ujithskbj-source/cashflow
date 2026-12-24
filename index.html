@@ -525,7 +525,7 @@ dialog footer .sp{flex:1}
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <div id="toast" role="status" hidden></div>
-<datalist id="dl-cat"></datalist>
+<datalist id="dl-cat"></datalist><datalist id="dl-nat"></datalist>
 
 <script>
 {
@@ -864,7 +864,8 @@ function rCF() {
     `<tr class="tot"><td class="pc">Total</td><td class="r">${dash(T('arB'))}</td><td class="r">${dash(T('arR'))}</td><td class="r">${dash(T('apB'))}</td><td class="r">${dash(T('apP'))}</td><td class="r">${dash(T('net'))}</td><td class="r sep">${dash(T('ei'))}</td><td class="r">${dash(T('eo'))}</td><td class="r">${dash(T('ed'))}</td><td class="r">${dash(T('en'))}</td><td></td></tr></tbody>`;
 }
 function rLists() {
-  byId('dl-cat').innerHTML = allCats().map(c => `<option value="${esc(c)}"></option>`).join('');
+  const fill = (id, L) => { byId(id).innerHTML = L.map(c => `<option value="${esc(c)}"></option>`).join(''); };
+  fill('dl-cat', allCats()); fill('dl-nat', natures());
 }
 
 /* ---------- saving ---------- */
@@ -1187,7 +1188,7 @@ async function undoAdds(gone) {
 }
 /* ---------- customers: categories, credit periods and duplicate invoices ----------
    Agreed terms are records {name, note, terms: [{cat, days}]} in the "cust" collection (never in this public file),
-   suppliers are {name, days, note} in "sup" and categories {name, days} in "cats".
+   suppliers are {name, nature, days, note} in "sup" and categories {name, days} in "cats".
    Every saved invoice also counts: a customer without agreed terms gets the category and credit days of the last invoice. */
 const tidy = s => String(s ?? '').replace(/\\+(?=['"])/g, '').replace(/\s+/g, ' ').trim();
 const ckey = s => tidy(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
@@ -1222,6 +1223,9 @@ function creditFor(party, cat, skip) {
   return {note};
 }
 const supFor = party => { const k = nkey(party); return k ? S.sup.find(c => nkey(c.name) === k) || null : null; };
+/* what suppliers supply, as typed before, so the same words are offered again */
+const natures = () => uniqBy(S.sup.map(c => c.nature).filter(Boolean), ckey).sort((a, b) => a.localeCompare(b));
+const supInfo = n => { const c = supFor(n); return [c?.nature, hasDays(c) ? plural(num(c.days), 'day') : ''].filter(Boolean).join(' · '); };
 const billsOf = party => { const k = nkey(party); return k ? S.pay.filter(x => nkey(x.party) === k) : []; };
 /* a bill's due date is filled in only from credit days saved for the supplier */
 const supCredit = party => { if (!nkey(party)) return null; const c = supFor(party); return {...(hasDays(c) ? {days: num(c.days), why: 'agreed'} : {}), note: c?.note || ''}; };
@@ -1250,9 +1254,9 @@ const SYS = {
     rows: () => custNames().map(n => { const c = custFor(n), L = invsOf(n), last = c ? null : L[0], cr = last ? creditFor(n, last.cat) : null;
       return {n, note: c?.note, used: L.length ? plural(L.length, 'invoice') : '', key: c ? 'cust:edit:' + c.id : 'cust:from:' + last.id,
         info: c ? (c.terms?.length ? c.terms.map(termTxt) : ['No credit days yet']) : [(last.cat ? last.cat + ': ' : '') + (hasDays(cr) ? plural(cr.days, 'day') + (cr.why === 'last' ? ', from the last invoice' : '') : 'no credit days yet')]}; })},
-  sup: {tab: 'Suppliers', one: 'supplier', ph: 'Supplier or note', form: fSup, hint: 'If a supplier has credit days, the due date of a new bill is filled in from them. A supplier you type on a bill is added here by itself.',
+  sup: {tab: 'Suppliers', one: 'supplier', ph: 'Supplier, nature of supply or note', form: fSup, hint: 'If a supplier has credit days, the due date of a new bill is filled in from them. A supplier you type on a bill is added here by itself.',
     rows: () => partyNames('pay').map(n => { const c = supFor(n), L = billsOf(n);
-      return {n, note: c?.note, used: L.length ? plural(L.length, 'bill') : '', key: c ? 'sup:edit:' + c.id : 'sup:from:' + L[0].id, info: [hasDays(c) ? daysCr(num(c.days)) : 'No credit days yet']}; })},
+      return {n, note: c?.note, used: L.length ? plural(L.length, 'bill') : '', key: c ? 'sup:edit:' + c.id : 'sup:from:' + L[0].id, info: [c?.nature, hasDays(c) ? daysCr(num(c.days)) : 'No credit days yet'].filter(Boolean)}; })},
   cats: {tab: 'Categories', one: 'category', ph: 'Category', form: fCat, hint: 'Categories are chosen on sales invoices and on customers. A category you type there is added here by itself.',
     rows: () => allCats().map(n => { const c = catFor(n), u = catUse(n);
       return {n, used: u.rec.length ? plural(u.rec.length, 'invoice') : '', key: c ? 'cats:edit:' + c.id : 'cats:from:' + encodeURIComponent(n), info: [u.cust.length ? plural(u.cust.length, 'customer') : 'No customers yet', hasDays(c) ? 'Usually ' + (num(c.days) === 0 ? 'no credit' : plural(num(c.days), 'day') + ' credit') : ''].filter(Boolean)}; })}
@@ -1307,11 +1311,11 @@ function fSup(mode, id, key) {
   const c = mode === 'edit' ? find('sup', id) : null, bill = mode === 'from' ? find('pay', id) : null; if (mode !== 'new' && !c && !bill) return toast('That supplier no longer exists.', true);
   const was = c ? c.name : bill ? bill.party : '', n = billsOf(was).length; let also = 0;
   openForm({key, title: c || bill ? 'Edit supplier' : 'Add supplier', values: c || (bill ? {name: tidy(bill.party)} : {}),
-    fields: [{id: 'name', label: 'Supplier', req: 1, wide: 1}, {id: 'days', label: 'Credit days', type: 'number', hint: 'Fills in the due date of new bills. Leave empty if none are agreed; 0 means due on the bill date.'}, {id: 'note', label: 'Payment terms or note', ph: 'For example: 50% advance'}],
+    fields: [{id: 'name', label: 'Supplier', req: 1}, {id: 'nature', label: 'Nature of Supply', list: 'dl-nat', ph: 'For example: packaging, transport'}, {id: 'days', label: 'Credit days', type: 'number', hint: 'Fills in the due date of new bills. Leave empty if none are agreed; 0 means due on the bill date.'}, {id: 'note', label: 'Payment terms or note', ph: 'For example: 50% advance'}],
     extra: useNote('supplier', n ? plural(n, 'bill') : ''),
     check: () => badName(partyNames('pay'), nkey, val('name'), was) || badDays(val('days')),
     onSave: async () => { const name = tidy(val('name')), more = bill || (c && tidy(was) !== name) ? renamed('pay', was, name) : []; also = more.length;
-      writeOps([['sup', c?.id || newId(), {name, days: nv('days'), note: val('note')}], ...more]); },
+      writeOps([['sup', c?.id || newId(), {name, nature: S.sup.find(z => z.id !== c?.id && ckey(z.nature) === ckey(val('nature')))?.nature || tidy(val('nature')), days: nv('days'), note: val('note')}], ...more]); },
     get done() { return (c || bill ? 'Supplier saved.' : 'Supplier added.') + alsoTxt(also, 'bill'); },
     onDelete: c && !n ? () => del('sup', c, 'Supplier') : null});
 }
@@ -1350,7 +1354,7 @@ function nameBox(inp, k, next) {
     if (qc && !known(q)) L.push({n: q, isNew: true});
     if (!L.length) return shut();
     at = Math.max(0, L.findIndex(x => !x.isNew && qk && nkey(x.n) === qk));
-    ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}">${x.isNew ? `<span>+ New ${who} “${esc(x.n)}”</span>` : `<span>${esc(x.n)}</span><small>${esc(R ? custInfo(x.n) : hasDays(supFor(x.n)) ? plural(num(supFor(x.n).days), 'day') : '')}</small>`}</li>`).join('');
+    ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}">${x.isNew ? `<span>+ New ${who} “${esc(x.n)}”</span>` : `<span>${esc(x.n)}</span><small>${esc(R ? custInfo(x.n) : supInfo(x.n))}</small>`}</li>`).join('');
     ul.style.top = (inp.offsetTop + inp.offsetHeight + 4) + 'px';
     const was = ul.hidden; ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); ul.scrollTop = 0; mark(); if (was) ul.scrollIntoView({block: 'nearest'}); };
   const pick = i => { const x = L[i]; if (!x) return; busy = true; inp.value = x.n; for (const t of ['input', 'change']) inp.dispatchEvent(new Event(t, {bubbles: true})); busy = false; shut(); hint(); next(); };

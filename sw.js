@@ -1,7 +1,7 @@
 // Cyrox cash flow service worker: network first, cached copy when offline.
 // Online you always get the newest app files; offline the last copy opens.
 // Change CACHE when you publish new files, so every device picks them up on its next open.
-const CACHE = 'cyrox-cashflow-7';
+const CACHE = 'cyrox-cashflow-8';
 const FILES = ['./', './index.html', './firebase-config.js', './manifest.webmanifest',
   './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js',
   './cyrox-logo.jpg', './divine-extracts-logo.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];

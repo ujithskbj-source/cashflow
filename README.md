@@ -27,6 +27,7 @@ The cash flow management system for Cyrox Natural Extract (Pvt) Ltd. It tracks m
 **System Management** is in the left menu, between **Cash flow report** and **Users and access** (on a phone: **+ New › System Management**). It has three lists: **Customers**, **Suppliers** and **Categories**.
 - **Create:** open the list and press **+ Add customer**, **+ Add supplier** or **+ Add category**. Names you type on an invoice or bill are added by themselves.
 - **Edit:** press **Edit** next to the name. If you change a name, the saved invoices, bills and customers that use it get the new name too. Amounts, due dates and payments stay as they are.
+- **Nature of Supply:** on a supplier, what they supply (for example packaging or transport). It shows in the Suppliers list and in the suggestions on a bill, and the search finds it.
 - **Credit days:** a customer has them per category, a supplier has one number that fills in the due date of new bills, and a category can have usual days for customers without their own.
 - **Delete:** the button is there only when nothing uses the name. **Undo** appears for a few seconds.
 - The same name cannot be added twice, even if it is typed a little differently.
