@@ -807,7 +807,7 @@ function rLedger(k) {
       <div class="c1"><b>${esc(x.party)}</b><small>${esc([x.no, fd(x.date), x.cat].filter(Boolean).join(' · '))}</small>${x.notes ? `<small>${esc(x.notes)}</small>` : ''}</div>
       <div class="c2 r">${money(x.amt)}</div><div class="c3 r">${dash(x.paid)}</div>
       <div class="c4 r"><b>${dash(x.bal)}</b><small class="m">of ${money(x.amt)}</small></div>
-      <div class="c5"><span class="chip ${x.status}">${STATUS[x.status]}</span><small class="${x.status === 'Overdue' ? 'bad' : ''}">${x.bal > 0 ? (isDate(x.expected) ? (R ? 'Expected ' : 'Planned ') : 'Due ') + esc(fds(x.cash)) + ' · ' + daysTxt(dd(x.cash, M.t)) : x.last ? (R ? 'Received ' : 'Paid ') + esc(fd(x.last)) : ''}</small></div>
+      <div class="c5"><span class="chip ${x.status}">${STATUS[x.status]}</span><small class="${x.status === 'Overdue' ? 'bad' : ''}">${x.bal > 0 ? (isDate(x.expected) && x.expected !== x.due ? (R ? 'Expected ' : 'Planned ') : 'Due ') + esc(fds(x.cash)) + ' · ' + daysTxt(dd(x.cash, M.t)) : x.last ? (R ? 'Received ' : 'Paid ') + esc(fd(x.last)) : ''}</small></div>
       <div class="c6 rowacts">${x.bal > 0 ? `<button class="btn primary" type="button" data-open="${k}:recv:${esc(x.id)}">${R ? 'Receive' : 'Pay'}</button>` : ''}<button class="btn" type="button" data-open="${k}:edit:${esc(x.id)}">Edit</button></div>
     </div>`).join('');
 }
@@ -1385,6 +1385,9 @@ function fInv(k, id, key) {
 
   /* sales invoices: category and automatic due date */
   let catBy = !!x?.cat, dueAuto = !x;
+  /* the expected payment date follows the due date until a different date is entered */
+  let dueWas = x?.due || '', expAuto = !x?.expected || x.expected === x.due;
+  const followDue = () => { const d = val('due'); if (R && expAuto && d !== dueWas) fel('expected').value = d; dueWas = d; };
   const catVal = () => { const v = val('cat'); if (v !== '__new') return v; const t = tidy(val('catNew')); return allCats().find(c => ckey(c) === ckey(t)) || t; };
   const drawCats = sel => { const mine = custCats(val('party'), id), mk = new Set(mine.map(ckey)), rest = uniqBy([...allCats(), sel].filter(c => c && !mk.has(ckey(c))), ckey);
     const opt = c => { const cr = creditFor(val('party'), c, id); return `<option value="${esc(c)}">${esc(c)}${mk.has(ckey(c)) && hasDays(cr) ? ' (' + plural(cr.days, 'day') + ')' : ''}</option>`; };
@@ -1392,7 +1395,7 @@ function fInv(k, id, key) {
     fel('cat').value = [...mine, ...rest].find(c => ckey(c) === ckey(sel)) || ''; showNew(); };
   const showNew = () => { fel('catNew').closest('label').hidden = val('cat') !== '__new'; };
   const dueFor = () => { const cr = R ? creditFor(val('party'), catVal(), id) : supCredit(val('party')); return {cr, due: hasDays(cr) && isDate(val('date')) ? addD(val('date'), cr.days) : ''}; };
-  const drawDue = fill => { const {cr, due} = dueFor(); if (fill && dueAuto) fel('due').value = due;
+  const drawDue = fill => { const {cr, due} = dueFor(); if (fill && dueAuto) fel('due').value = due; followDue();
     const note = cr?.note ? ' ' + cr.note + (/[.!?]$/.test(cr.note) ? '' : '.') : '', now = val('due');
     const src = !hasDays(cr) ? '' : cr.why === 'last' ? `${daysCr(cr.days)}, the same as this customer's last invoice${cr.no ? ' (' + cr.no + ')' : ''}.` : cr.why === 'group' ? `${daysCr(cr.days)}, as for other customers in this category.` : cr.why === 'cat' ? `${daysCr(cr.days)}, usual for this category.` : `${daysCr(cr.days)}.`;
     const typing = document.activeElement === fel('party') && !partyNames(k).some(n => nkey(n) === nkey(val('party')));
@@ -1413,7 +1416,7 @@ function fInv(k, id, key) {
     fields: [{id: 'date', label: R ? 'Invoice date' : 'Bill date', type: 'date', req: 1}, {id: 'party', label: R ? 'Customer' : 'Supplier', req: 1, ph: 'Type a name to search'},
       ...(R ? [{id: 'cat', label: 'Category', type: 'select', opts: []}, {id: 'catNew', label: 'New category', ph: 'Type the category name'}] : []),
       {id: 'no', label: R ? 'Invoice no.' : 'Bill no.'}, {id: 'amount', label: 'Amount (LKR)', type: 'number', req: 1},
-      {id: 'due', label: 'Due date', type: 'date', req: 1}, {id: 'expected', label: R ? 'Expected payment date' : 'Planned payment date', type: 'date', hint: R ? 'Optional: cheque date or the date promised' : 'Optional: the date you plan to pay'},
+      {id: 'due', label: 'Due date', type: 'date', req: 1}, {id: 'expected', label: R ? 'Expected payment date' : 'Planned payment date', type: 'date', hint: R ? 'Filled in from the due date. Change it to the cheque date or the date promised.' : 'Optional: the date you plan to pay'},
       {id: 'notes', label: 'Notes', type: 'textarea', wide: 1}],
     onExtra: () => { drawPays();
       fel('no').closest('label').insertAdjacentHTML('beforeend', '<small id="dupHint" role="status"></small>');
@@ -1427,6 +1430,7 @@ function fInv(k, id, key) {
       if (R) { fel('cat').addEventListener('change', () => { catBy = !!val('cat'); showNew(); if (val('cat') === '__new') fel('catNew').focus(); drawDue(true); });
         fel('catNew').addEventListener('input', () => drawDue(true)); }
       fel('due').addEventListener('input', () => { dueAuto = !val('due'); drawDue(); });
+      fel('expected').addEventListener('input', () => { expAuto = !val('expected') || val('expected') === val('due'); });
       drawDue(); },
     check: () => { if (!S.got.has(k)) return 'Your records are still loading. Try again in a moment.';
       if (R && val('cat') === '__new' && !ckey(val('catNew'))) return 'Type the new category, or choose one from the list.';
